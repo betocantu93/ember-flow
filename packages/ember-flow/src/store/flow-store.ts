@@ -319,6 +319,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     this.nodesControlled = Boolean(options.nodes && options.onNodesChange);
     this.edgesControlled = Boolean(options.edges && options.onEdgesChange);
     this.applyOptions(options, {});
+    this.#appliedOptions = options;
     this.fitViewOnInit = Boolean(options.fitView);
     const { x = 0, y = 0, zoom = 1 } = options.defaultViewport ?? {};
     this.defaultViewport = { x, y, zoom };
@@ -359,6 +360,30 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   // Options (args -> store). Called with the full resolved options on every arg change.
   // ============================================================================================
 
+  /** The options last applied (by the constructor, `adopt` or `syncOptions`). */
+  #appliedOptions: EmberFlowOptions<NodeType, EdgeType> | null = null;
+  /** Set by the owning `<EmberFlow>`: its current args, read on demand. */
+  optionsSource: (() => EmberFlowOptions<NodeType, EdgeType>) | null = null;
+
+  /** Apply the owner's args where they differ from what was applied last. */
+  syncOptions(options: EmberFlowOptions<NodeType, EdgeType>) {
+    const prev = this.#appliedOptions;
+    if (prev === options) return;
+    this.#appliedOptions = options;
+    if (prev) this.applyOptions(options, prev);
+  }
+
+  /**
+   * Controlled flows: the owner usually answers `onNodesChange` by setting `@nodes` right away.
+   * Reading the args now (they are lazy) and applying them here lets the change and its effect
+   * land in one render, instead of a render for the new args and a second one after the sync
+   * modifier copies them into the store.
+   */
+  #pullOptions() {
+    const source = this.optionsSource;
+    if (source) this.syncOptions(source());
+  }
+
   /**
    * An `<EmberFlow>` inside `<EmberFlowProvider>` takes this store over. Its config applies now (the
    * flow's own children have not rendered yet); its `@nodes` / `@edges` apply after render, through
@@ -370,6 +395,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     this.nodesControlled = Boolean(options.nodes && options.onNodesChange);
     this.edgesControlled = Boolean(options.edges && options.onEdgesChange);
     this.applyOptions(config, {});
+    this.#appliedOptions = config;
     if (options.fitView) this.fitViewOnInit = true;
     const viewport = options.viewport ?? options.defaultViewport;
     if (viewport) {
@@ -386,6 +412,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
 
   /** The adopting `<EmberFlow>` was torn down: drop what belonged to its DOM, keep the state. */
   release() {
+    this.optionsSource = null;
     this.panZoom = null;
     this.fitViewOnInitDone = false;
   }
@@ -576,6 +603,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     const onNodesChange = this.callbacks['onNodesChange'];
     if (this.nodesControlled && onNodesChange) {
       onNodesChange(changes);
+      this.#pullOptions();
       return;
     }
     onNodesChange?.(changes);
@@ -589,6 +617,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     const onEdgesChange = this.callbacks['onEdgesChange'];
     if (this.edgesControlled && onEdgesChange) {
       onEdgesChange(changes);
+      this.#pullOptions();
       return;
     }
     onEdgesChange?.(changes);

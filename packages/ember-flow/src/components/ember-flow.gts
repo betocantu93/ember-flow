@@ -29,22 +29,20 @@ export default class EmberFlow<NodeType extends Node = Node, EdgeType extends Ed
   EmberFlowSignature<NodeType, EdgeType>
 > {
   store: FlowStore<NodeType, EdgeType>;
-  /** The options the store already holds; the first sync applies the difference. */
-  syncBase: EmberFlowOptions;
 
   constructor(owner: unknown, args: EmberFlowSignature<NodeType, EdgeType>['Args']) {
     super(owner as never, args);
     const provided = maybeConsumeStore(this) as FlowStore<NodeType, EdgeType> | undefined;
     if (provided?.providedByProvider) {
       this.store = provided;
-      this.syncBase = provided.adopt(this.resolvedOptions) as unknown as EmberFlowOptions;
+      provided.adopt(this.resolvedOptions);
       registerDestructor(this, () => provided.release());
     } else {
       this.store = new FlowStore<NodeType, EdgeType>(this.resolvedOptions);
-      this.syncBase = this.optionsForSync;
       associateDestroyableChild(this, this.store);
       registerDestructor(this.store, (store) => store.destroy());
     }
+    this.store.optionsSource = () => this.resolvedOptions;
   }
 
   @provide(STORE)
@@ -76,7 +74,7 @@ export default class EmberFlow<NodeType extends Node = Node, EdgeType extends Ed
     <div
       class="ember-flow {{this.store.forceColorMode}}"
       {{CaptureDom this.internalStore}}
-      {{SyncStore this.internalStore this.optionsForSync this.syncBase}}
+      {{SyncStore this.internalStore this.optionsForSync}}
       ...attributes
     >
       <ZoomPane @store={{this.internalStore}} />

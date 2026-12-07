@@ -48,8 +48,11 @@ const style = htmlSafe('height: 100vh');
 export default class StressExample extends Component {
   initial = getNodesAndEdges(size(), size());
   @tracked nodes: Node[] = this.initial.nodes;
-  @tracked edges: Edge[] = this.initial.edges;
+  @tracked edges: Edge[] = new URLSearchParams(location.search).has('noedges') ? [] : this.initial.edges;
   visibleOnly = new URLSearchParams(location.search).has('visible');
+  /** Upstream's Stress example has Background + Controls; `?minimap` adds one, `?bare` drops them all. */
+  bare = new URLSearchParams(location.search).has('bare');
+  minimap = new URLSearchParams(location.search).has('minimap');
 
   onNodesChange = (changes: NodeChangeset<Node>) => (this.nodes = changes.applyTo(this.nodes));
   onEdgesChange = (changes: EdgeChangeset<Edge>) => (this.edges = changes.applyTo(this.edges));
@@ -74,9 +77,11 @@ export default class StressExample extends Component {
         @minZoom={{0.1}}
         @fitView={{true}}
       >
-        <Background />
-        <Controls />
-        <MiniMap />
+        {{#unless this.bare}}
+          <Background />
+          <Controls />
+          {{#if this.minimap}}<MiniMap />{{/if}}
+        {{/unless}}
         <Panel @position="top-right">
           <button type="button" {{on "click" this.shuffle}}>Shuffle positions</button>
           <span data-test-count>{{this.nodes.length}} nodes, {{this.edges.length}} edges</span>

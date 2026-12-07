@@ -51,26 +51,32 @@ export default class Handle extends Component<HandleSignature> {
   store = consumeStore(this);
   nodeId = consumeNodeId(this) ?? '';
 
+  @cached
   get type(): HandleType {
     return this.args.type ?? 'source';
   }
 
+  @cached
   get position(): Position {
     return this.args.position ?? Position.Top;
   }
 
+  @cached
   get handleId(): string | null {
     return this.args.id ?? null;
   }
 
+  @cached
   get isConnectableStart() {
     return this.args.isConnectableStart ?? true;
   }
 
+  @cached
   get isConnectableEnd() {
     return this.args.isConnectableEnd ?? true;
   }
 
+  @cached
   get internalNode() {
     return this.store.nodeLookup.get(this.nodeId);
   }
@@ -97,6 +103,7 @@ export default class Handle extends Component<HandleSignature> {
     return node ? connectable(node as InternalNode, connectedEdges) : false;
   }
 
+  @cached
   get ariaLabel() {
     return this.store.ariaLabelConfig['handle.ariaLabel'];
   }
@@ -105,6 +112,7 @@ export default class Handle extends Component<HandleSignature> {
     return Boolean(handle) && handle!.nodeId === this.nodeId && (handle!.id ?? null) === this.handleId && handle!.type === this.type;
   }
 
+  @cached
   get className() {
     const { store } = this;
     const connection = store.connection;

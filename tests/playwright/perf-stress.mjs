@@ -5,38 +5,41 @@
  * animation frames is recorded. A frame budget of 16.7ms is 60fps.
  *
  *   pnpm --filter ember-examples build && pnpm --filter ember-examples exec vite preview --port 4300
- *   node scripts/perf-stress.mjs http://localhost:4300 [n=32] [--visible]
+ *   node tests/playwright/perf-stress.mjs http://localhost:4300 [n=32] [--visible]
  *
  * n x n nodes (32 -> 1024). --visible turns on onlyRenderVisibleElements.
  */
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 
 const base = process.argv[2] ?? 'http://localhost:4300';
 const n = Number(process.argv.find((a) => a.startsWith('n='))?.slice(2) ?? 32);
 const visible = process.argv.includes('--visible');
+// --react: run against xyflow's own React Stress example (25 x 25) served at `base`, as a baseline
+const react = process.argv.includes('--react');
+const prefix = react ? 'react-flow' : 'ember-flow';
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
 
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on('pageerror', (e) => console.error('page error:', e.message));
 const t0 = Date.now();
-await page.goto(`${base}/examples/stress?n=${n}${visible ? '&visible' : ''}`);
-await page.waitForFunction(() => {
-  const nodes = document.querySelectorAll('.ember-flow__node');
-  return nodes.length > 0 && [...nodes].every((el) => el.style.visibility === 'visible');
-}, null, { timeout: 60_000 });
+await page.goto(react ? `${base}/examples/stress` : `${base}/examples/stress?n=${n}${visible ? '&visible' : ''}`);
+await page.waitForFunction((prefix) => {
+  const nodes = document.querySelectorAll(`.${prefix}__node`);
+  return nodes.length > 0 && [...nodes].every((el) => getComputedStyle(el).visibility === 'visible');
+}, prefix, { timeout: 60_000 });
 const initialRender = Date.now() - t0;
-const counts = await page.evaluate(() => ({
-  nodes: document.querySelectorAll('.ember-flow__node').length,
-  edges: document.querySelectorAll('.ember-flow__edge').length,
-}));
+const counts = await page.evaluate((prefix) => ({
+  nodes: document.querySelectorAll(`.${prefix}__node`).length,
+  edges: document.querySelectorAll(`.${prefix}__edge`).length,
+}), prefix);
 
 /** Runs `step(i)` once per frame for `frames` frames inside the page; returns rAF gaps. */
 async function record(kind) {
-  return page.evaluate(async (kind) => {
+  return page.evaluate(async ([kind, prefix]) => {
     const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
-    const node = document.querySelector('.ember-flow__node[data-id="18"]') ?? document.querySelector('.ember-flow__node');
-    const pane = document.querySelector('.ember-flow__pane');
+    const node = document.querySelector(`.${prefix}__node[data-id="18"]`) ?? document.querySelector(`.${prefix}__node`);
+    const pane = document.querySelector(`.${prefix}__pane`);
     const target = kind === 'drag' ? node : pane;
     const rect = target.getBoundingClientRect();
     const start = kind === 'drag'
@@ -67,7 +70,7 @@ async function record(kind) {
     window.dispatchEvent(new MouseEvent('mouseup', opts(x, start.y)));
     await nextFrame();
     return gaps;
-  }, kind);
+  }, [kind, prefix]);
 }
 
 const summary = (gaps) => {
@@ -79,6 +82,6 @@ const summary = (gaps) => {
 };
 
 await record('drag'); // warm-up
-console.log(`stress n=${n}${visible ? ' (onlyRenderVisibleElements)' : ''}: ${counts.nodes} nodes / ${counts.edges} edges in the DOM, first render + measure ${initialRender}ms`);
+console.log(`${react ? 'React Flow ' : ''}stress n=${react ? 25 : n}${visible ? ' (onlyRenderVisibleElements)' : ''}: ${counts.nodes} nodes / ${counts.edges} edges in the DOM, first render + measure ${initialRender}ms`);
 for (const kind of ['drag', 'pan', 'zoom']) console.log(`  ${kind.padEnd(4)} ${summary(await record(kind))}`);
 await browser.close();

@@ -1,10 +1,10 @@
 import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import { getNodeDimensions, getNodesInside, isInputDOMNode, nodeHasDimensions } from '@xyflow/system';
 import { NODE_ID, provide } from '../context.ts';
 import Drag, { type DragEventArgs } from '../modifiers/drag.ts';
 import ObserveNode from '../modifiers/observe-node.ts';
+import listen, { type Listeners } from '../modifiers/listen.ts';
 import { ARIA_NODE_DESC_KEY, arrowKeyDiffs, elementSelectionKeys } from '../utils/a11y.ts';
 import { builtinNodeTypes } from '../nodes/index.ts';
 import type { FlowStore } from '../store/flow-store.ts';
@@ -15,9 +15,6 @@ interface Signature {
   Args: { id: string; store: FlowStore; resizeObserver: ResizeObserver | null };
 }
 
-const isInitialized = (node: InternalNode): boolean =>
-  Boolean(node.measured.width && node.measured.height && node.internals.handleBounds);
-
 /** Port of @xyflow/vue's NodeWrapper: positions, sizes and measures one node; renders its type component. */
 export default class NodeWrapper extends Component<Signature> {
   @provide(NODE_ID)
@@ -27,23 +24,56 @@ export default class NodeWrapper extends Component<Signature> {
 
   @tracked dragging = false;
 
+  /** Every listener of the node element, added by one modifier (see `listen`). */
+  listeners: Listeners = {
+    mouseenter: (event) => this.onMouseEnter(event),
+    mousemove: (event) => this.onMouseMove(event),
+    mouseleave: (event) => this.onMouseLeave(event),
+    contextmenu: (event) => this.onContextMenu(event),
+    click: (event) => this.onClick(event),
+    dblclick: (event) => this.onDoubleClick(event),
+    keydown: (event) => this.onKeyDown(event),
+    focus: (event) => this.onFocus(event),
+  };
+
+  /** XYDrag's options as one argument: one reference to revalidate instead of eight. */
+  @cached
+  get dragOptions() {
+    const node = this.node;
+    return {
+      nodeId: node?.id,
+      disabled: !this.isDraggable,
+      selectable: this.isSelectable,
+      dragHandle: node?.dragHandle,
+      onDragStart: this.onDragStart,
+      onDrag: this.onDrag,
+      onDragStop: this.onDragStop,
+      onDraggingChange: this.setDragging,
+    };
+  }
+
   /** Per-key tag: a change to another node does not re-render this one. */
+  @cached
   get node(): InternalNode | undefined {
     return this.args.store.nodeLookup.get(this.args.id);
   }
 
+  @cached
   get isDraggable() {
     return this.node?.draggable ?? this.args.store.nodesDraggable;
   }
 
+  @cached
   get isSelectable() {
     return this.node?.selectable ?? this.args.store.elementsSelectable;
   }
 
+  @cached
   get isConnectable() {
     return this.node?.connectable ?? this.args.store.nodesConnectable;
   }
 
+  @cached
   get isFocusable() {
     return this.node?.focusable ?? this.args.store.nodesFocusable;
   }
@@ -56,6 +86,7 @@ export default class NodeWrapper extends Component<Signature> {
     return { name: 'default', component: builtinNodeTypes['default']! };
   }
 
+  @cached
   get className() {
     const node = this.node!;
     const { store } = this.args;
@@ -74,6 +105,7 @@ export default class NodeWrapper extends Component<Signature> {
     );
   }
 
+  @cached
   get style() {
     const node = this.node!;
     const userStyle = { ...node.style };
@@ -96,10 +128,12 @@ export default class NodeWrapper extends Component<Signature> {
     );
   }
 
+  @cached
   get dimensions() {
     return getNodeDimensions(this.node!);
   }
 
+  @cached
   get ariaDescribedBy() {
     return this.args.store.disableKeyboardA11y ? undefined : `${ARIA_NODE_DESC_KEY}-${this.args.store.id}`;
   }
@@ -214,34 +248,9 @@ export default class NodeWrapper extends Component<Signature> {
             aria-describedby={{this.ariaDescribedBy}}
             aria-label={{node.ariaLabel}}
             aria-roledescription="node"
-            {{on "mouseenter" this.onMouseEnter}}
-            {{on "mousemove" this.onMouseMove}}
-            {{on "mouseleave" this.onMouseLeave}}
-            {{on "contextmenu" this.onContextMenu}}
-            {{on "click" this.onClick}}
-            {{on "dblclick" this.onDoubleClick}}
-            {{on "keydown" this.onKeyDown}}
-            {{on "focus" this.onFocus}}
-            {{Drag
-              @store
-              nodeId=node.id
-              disabled=(if this.isDraggable false true)
-              selectable=this.isSelectable
-              dragHandle=node.dragHandle
-              onDragStart=this.onDragStart
-              onDrag=this.onDrag
-              onDragStop=this.onDragStop
-              onDraggingChange=this.setDragging
-            }}
-            {{ObserveNode
-              @store
-              @resizeObserver
-              node.id
-              type=node.type
-              sourcePosition=node.sourcePosition
-              targetPosition=node.targetPosition
-              initialized=(isInitialized node)
-            }}
+            {{listen this.listeners}}
+            {{Drag @store options=this.dragOptions}}
+            {{ObserveNode @store @resizeObserver node}}
           >
             <this.typeInfo.component
               @id={{node.id}}

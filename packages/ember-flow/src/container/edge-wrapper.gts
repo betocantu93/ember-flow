@@ -12,6 +12,7 @@ import {
 import { concat } from '@ember/helper';
 import { on } from '@ember/modifier';
 import CaptureElement from '../modifiers/capture-element.ts';
+import listen, { type Listeners } from '../modifiers/listen.ts';
 import { elementSelectionKeys } from '../utils/a11y.ts';
 import { EDGE_ID, provide } from '../context.ts';
 import { builtinEdgeTypes } from '../edges/index.ts';
@@ -30,6 +31,7 @@ export default class EdgeWrapper extends Component<Signature> {
     return this.args.id;
   }
 
+  @cached
   get edge(): Edge | undefined {
     const stored = this.args.store.edgeLookup.get(this.args.id);
     if (!stored) return undefined;
@@ -45,26 +47,41 @@ export default class EdgeWrapper extends Component<Signature> {
     return { name: 'default', component: builtinEdgeTypes['default']! };
   }
 
+  @cached
   get isSelectable() {
     return this.edge?.selectable ?? this.args.store.elementsSelectable;
   }
 
+  @cached
   get isReconnectable() {
     return this.edge?.reconnectable ?? this.args.store.edgesReconnectable;
   }
 
   /** While a reconnect drag runs, the edge itself is not drawn (the connection line is). */
+  /** Every listener of the edge group, added by one modifier (see `listen`). */
+  listeners: Listeners = {
+    click: (event) => this.onClick(event),
+    contextmenu: (event) => this.onContextMenu(event),
+    dblclick: (event) => this.onDoubleClick(event),
+    mouseenter: (event) => this.onMouseEnter(event),
+    mousemove: (event) => this.onMouseMove(event),
+    mouseleave: (event) => this.onMouseLeave(event),
+    keydown: (event) => this.onKeyDown(event),
+  };
+
   @tracked updating = false;
   /** Pointer over a reconnect anchor. */
   @tracked mouseOver = false;
   #reconnectHandleType: HandleType = 'source';
 
+  @cached
   get hasReconnectListener() {
     const { callbacks } = this.args.store;
     return Boolean(callbacks['onReconnect'] || callbacks['onReconnectStart'] || callbacks['onReconnectEnd']);
   }
 
   /** Which ends get a reconnect anchor. */
+  @cached
   get anchors(): { source: boolean; target: boolean } {
     const reconnectable = this.hasReconnectListener && this.isReconnectable;
     return {
@@ -166,11 +183,13 @@ export default class EdgeWrapper extends Component<Signature> {
     }
   };
 
+  @cached
   get isFocusable() {
     return this.edge?.focusable ?? this.args.store.edgesFocusable;
   }
 
   /** Everything needed to render, or null when the edge cannot be drawn (yet). */
+  @cached
   get layout() {
     const edge = this.edge;
     if (!edge || edge.hidden) return null;
@@ -239,13 +258,7 @@ export default class EdgeWrapper extends Component<Signature> {
             aria-describedby={{if this.isFocusable (concat "ember-flow__edge-desc-" @store.id)}}
             aria-roledescription="edge"
             {{CaptureElement this.setElement}}
-            {{on "click" this.onClick}}
-            {{on "contextmenu" this.onContextMenu}}
-            {{on "dblclick" this.onDoubleClick}}
-            {{on "mouseenter" this.onMouseEnter}}
-            {{on "mousemove" this.onMouseMove}}
-            {{on "mouseleave" this.onMouseLeave}}
-            {{on "keydown" this.onKeyDown}}
+            {{listen this.listeners}}
           >
             {{#unless this.updating}}
             <this.typeInfo.component

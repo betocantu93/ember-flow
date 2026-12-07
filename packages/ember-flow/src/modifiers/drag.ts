@@ -31,6 +31,8 @@ interface Signature {
       onDrag?: (args: DragEventArgs) => void;
       onDragStop?: (args: DragEventArgs) => void;
       onDraggingChange?: (dragging: boolean) => void;
+      /** All of the above as one object (one reference for the template to revalidate). */
+      options?: Omit<Signature['Args']['Named'], 'options'>;
     };
   };
 }
@@ -56,7 +58,8 @@ export default class DragModifier extends Modifier<Signature> {
     registerDestructor(this, () => this.#teardown());
   }
 
-  modify(element: HTMLElement, [store]: [FlowStore], named: Named) {
+  modify(element: HTMLElement, [store]: [FlowStore], args: Named) {
+    const named: Named = args.options ?? args;
     this.#element = element;
     this.#store = store;
     this.#named = named;

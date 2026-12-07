@@ -64,7 +64,7 @@ pnpm --filter playwright test:ember:ui             # Playwright UI mode
 
 Playwright starts `examples/ember` on port 4200 (React uses 3000, Vue 3001, Svelte 5173 upstream). `PLAYWRIGHT_CHROMIUM_PATH` points the Chromium project at a preinstalled browser instead of `playwright install`.
 
-In CI the e2e job runs Chromium, Firefox and WebKit. It is informational until parity: failing upstream specs are the roadmap, not regressions. The [README](https://github.com/betocantu93/ember-flow#the-11-test-suite) tracks the count per milestone.
+In CI the e2e job runs Chromium, Firefox and WebKit on every push and blocks on failures: every vendored spec that upstream runs for all frameworks passes on all three. The [README](https://github.com/betocantu93/ember-flow#the-11-test-suite) has the counts.
 
 ## Unit and rendering tests
 
@@ -74,6 +74,28 @@ Ember-specific behaviour that pointer-driven specs do not reach (args syncing, c
 pnpm build   # the tests import ember-flow/style.css from the build
 pnpm test
 ```
+
+Three vendored specs run only against React upstream (`connection-hooks`, `nodes-data-hooks`, `measurement-race`). Their scenarios are ported to QUnit in `tests/integration/react-only-specs-test.gts`, with the Ember equivalent of each assertion (for example, React counts renders; the port checks the value keeps its identity so the DOM is untouched). CI also runs QUnit on Ember 6.8 LTS, 6.12 LTS, latest, beta and alpha (`.try.mjs`).
+
+## Performance
+
+`examples/ember` serves xyflow's Stress example at `/examples/stress` (`?n=32` for a 32 x 32 grid, `?visible` for `onlyRenderVisibleElements`, `?minimap`, `?bare`). `tests/playwright/perf-stress.mjs` dispatches one pointer event per frame and records the gap between frames, as upstream's FrameRecorder does; `--react` points it at xyflow's own React example for a baseline:
+
+```sh
+pnpm --filter ember-examples build && pnpm --filter ember-examples exec vite preview --port 4300
+node tests/playwright/perf-stress.mjs http://localhost:4300 n=25
+```
+
+Headless Chromium in a CI-class container, frames per second:
+
+| | drag | pan | zoom |
+| --- | --- | --- | --- |
+| Ember Flow, 625 nodes + 624 edges | 60 | 60 | 60 |
+| React Flow, 625 nodes | 60 | 60 | 60 |
+| Ember Flow, 1024 nodes + 1023 edges | 33 | 28 | 38 |
+| React Flow, 1024 nodes | 60 | 60 | 59 |
+
+Past roughly a thousand rendered elements Ember Flow is slower than React Flow. Glimmer revalidates every rendered binding after any change (about 80 tags per node or edge), while React re-renders only the components whose selectors changed. Rendering fewer elements is the lever today: `@onlyRenderVisibleElements` when the graph is larger than the screen, and lean custom nodes.
 
 ## Testing your own flows
 

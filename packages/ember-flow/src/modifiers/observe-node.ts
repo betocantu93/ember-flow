@@ -1,12 +1,12 @@
 import Modifier from 'ember-modifier';
 import { registerDestructor } from '@ember/destroyable';
 import type { FlowStore } from '../store/flow-store.ts';
+import type { InternalNode } from '../types.ts';
 
 interface Signature {
   Element: HTMLDivElement;
   Args: {
-    Positional: [store: FlowStore, resizeObserver: ResizeObserver | null, id: string];
-    Named: { type?: string; sourcePosition?: string; targetPosition?: string; initialized?: boolean };
+    Positional: [store: FlowStore, resizeObserver: ResizeObserver | null, node: InternalNode];
   };
 }
 
@@ -30,9 +30,11 @@ export default class ObserveNodeModifier extends Modifier<Signature> {
 
   modify(
     element: HTMLDivElement,
-    [store, resizeObserver, id]: Signature['Args']['Positional'],
-    { type, sourcePosition, targetPosition, initialized }: Signature['Args']['Named'],
+    [store, resizeObserver, node]: Signature['Args']['Positional'],
   ) {
+    // internal nodes are replaced on every change, so the node itself is the only argument
+    const { id, type, sourcePosition, targetPosition } = node;
+    const initialized = Boolean(node.measured.width && node.measured.height && node.internals.handleBounds);
     const key = `${type}|${sourcePosition}|${targetPosition}`;
     if (!this.#element) {
       this.#element = element;
