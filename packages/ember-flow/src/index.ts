@@ -3,7 +3,17 @@ import './context.ts';
 
 export { default as EmberFlow } from './components/ember-flow.gts';
 export { default as Handle } from './components/handle.gts';
-export { BaseEdge, BezierEdge, StraightEdge, StepEdge, SmoothStepEdge } from './edges/index.ts';
+export {
+  BaseEdge,
+  BezierEdge,
+  EdgeLabelRenderer,
+  EdgeText,
+  SimpleBezierEdge,
+  StraightEdge,
+  StepEdge,
+  SmoothStepEdge,
+} from './edges/index.ts';
+export { getSimpleBezierPath } from './utils/simple-bezier.ts';
 export { setupEmberFlow } from './context.ts';
 export { FlowStore } from './store/flow-store.ts';
 export {

@@ -1,4 +1,6 @@
 import type { TOC } from '@ember/component/template-only';
+import { isNumeric } from '@xyflow/system';
+import EdgeText from './edge-text.gts';
 import type { Styles } from '../types.ts';
 import { styleString } from '../utils/style.ts';
 
@@ -24,8 +26,9 @@ export interface BaseEdgeSignature {
 
 const style = (s?: Styles) => (s ? styleString(s) : undefined);
 const interaction = (width?: number) => (width === undefined ? 20 : width);
+const showLabel = (label: unknown, x: unknown, y: unknown) => Boolean(label) && isNumeric(x) && isNumeric(y);
 
-/** The visible path plus a wider invisible interaction path. Edge labels land in M3. */
+/** The visible path, a wider invisible interaction path and the optional label. */
 const BaseEdge: TOC<BaseEdgeSignature> = <template>
   <path
     id={{@id}}
@@ -41,6 +44,18 @@ const BaseEdge: TOC<BaseEdgeSignature> = <template>
       <path d={{@path}} fill="none" stroke-opacity="0" stroke-width={{width}} class="ember-flow__edge-interaction" />
     {{/if}}
   {{/let}}
+  {{#if (showLabel @label @labelX @labelY)}}
+    <EdgeText
+      @x={{@labelX}}
+      @y={{@labelY}}
+      @label={{@label}}
+      @labelStyle={{@labelStyle}}
+      @labelShowBg={{@labelShowBg}}
+      @labelBgStyle={{@labelBgStyle}}
+      @labelBgPadding={{@labelBgPadding}}
+      @labelBgBorderRadius={{@labelBgBorderRadius}}
+    />
+  {{/if}}
 </template>;
 
 export default BaseEdge;

@@ -114,6 +114,9 @@ const CONFIG_KEYS = [
   'snapGrid',
   'connectionMode',
   'connectionLineType',
+  'connectionLineStyle',
+  'connectionLineOptions',
+  'defaultMarkerColor',
   'connectionRadius',
   'connectOnClick',
   'isValidConnection',
@@ -232,6 +235,9 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   @tracked snapGrid: SnapGrid = [15, 15];
   @tracked connectionMode: ConnectionMode = ConnectionMode.Strict;
   @tracked connectionLineType: ConnectionLineType = ConnectionLineType.Bezier;
+  @tracked connectionLineStyle: EmberFlowOptions['connectionLineStyle'] = undefined;
+  @tracked connectionLineOptions: EmberFlowOptions['connectionLineOptions'] = undefined;
+  @tracked defaultMarkerColor = '#b1b1b7';
   @tracked connectionRadius = 20;
   @tracked connectOnClick = true;
   @tracked isValidConnection: EmberFlowOptions<NodeType, EdgeType>['isValidConnection'] = undefined;

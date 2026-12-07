@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { getBezierPath, getSmoothStepPath, getStraightPath, Position } from '@xyflow/system';
 import BaseEdge from './base-edge.gts';
+import { getSimpleBezierPath } from '../utils/simple-bezier.ts';
 import type { EdgeProps } from '../types.ts';
 
 type PathArgs = EdgeProps & { curvature?: number; borderRadius?: number; offset?: number };
@@ -94,6 +95,20 @@ export class StepEdge extends PathEdge {
       targetPosition: a.targetPosition ?? Position.Top,
       borderRadius: 0,
       offset: option(a, 'offset'),
+    });
+  }
+}
+
+export class SimpleBezierEdge extends PathEdge {
+  get path() {
+    const a = this.args;
+    return getSimpleBezierPath({
+      sourceX: a.sourceX,
+      sourceY: a.sourceY,
+      targetX: a.targetX,
+      targetY: a.targetY,
+      sourcePosition: a.sourcePosition ?? Position.Bottom,
+      targetPosition: a.targetPosition ?? Position.Top,
     });
   }
 }

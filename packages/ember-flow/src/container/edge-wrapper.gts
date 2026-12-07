@@ -2,6 +2,9 @@ import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
 import { getEdgePosition, getElevatedEdgeZIndex, getMarkerId } from '@xyflow/system';
 import { concat } from '@ember/helper';
+import { on } from '@ember/modifier';
+import CaptureElement from '../modifiers/capture-element.ts';
+import { elementSelectionKeys } from '../utils/a11y.ts';
 import { EDGE_ID, provide } from '../context.ts';
 import { builtinEdgeTypes } from '../edges/index.ts';
 import type { FlowStore } from '../store/flow-store.ts';
@@ -37,6 +40,58 @@ export default class EdgeWrapper extends Component<Signature> {
   get isSelectable() {
     return this.edge?.selectable ?? this.args.store.elementsSelectable;
   }
+
+  get isReconnectable() {
+    return this.edge?.reconnectable ?? this.args.store.edgesReconnectable;
+  }
+
+  /** Untracked: set by the CaptureElement modifier, only read in event handlers. */
+  element: SVGGElement | null = null;
+  setElement = (el: SVGGElement | null) => (this.element = el);
+
+  #stored(): Edge | undefined {
+    return this.args.store.edgeLookup.get(this.args.id);
+  }
+
+  onClick = (event: MouseEvent) => {
+    const { store } = this.args;
+    const edge = this.#stored();
+    if (!edge) return;
+    if (this.isSelectable) {
+      store.nodesSelectionActive = false;
+      if (edge.selected && store.multiSelectionActive) {
+        store.removeSelectedEdges([edge]);
+        this.element?.blur();
+      } else {
+        store.addSelectedEdges([edge]);
+      }
+    }
+    store.emit('onEdgeClick', { event, edge });
+  };
+
+  #emitMouse = (name: string) => (event: MouseEvent) => {
+    const edge = this.#stored();
+    if (edge) this.args.store.emit(name, { event, edge });
+  };
+
+  onContextMenu = this.#emitMouse('onEdgeContextMenu');
+  onDoubleClick = this.#emitMouse('onEdgeDoubleClick');
+  onMouseEnter = this.#emitMouse('onEdgeMouseEnter');
+  onMouseMove = this.#emitMouse('onEdgeMouseMove');
+  onMouseLeave = this.#emitMouse('onEdgeMouseLeave');
+
+  onKeyDown = (event: KeyboardEvent) => {
+    const { store } = this.args;
+    const edge = this.#stored();
+    if (!edge || !this.isFocusable || store.disableKeyboardA11y) return;
+    if (!elementSelectionKeys.includes(event.key) || !this.isSelectable) return;
+    if (event.key === 'Escape') {
+      this.element?.blur();
+      store.removeSelectedEdges([edge]);
+    } else {
+      store.addSelectedEdges([edge]);
+    }
+  };
 
   get isFocusable() {
     return this.edge?.focusable ?? this.args.store.edgesFocusable;
@@ -87,7 +142,7 @@ export default class EdgeWrapper extends Component<Signature> {
       {
         selected: edge.selected,
         animated: edge.animated,
-        inactive: !this.isSelectable,
+        inactive: !this.isSelectable && !this.args.store.callbacks['onEdgeClick'],
         selectable: this.isSelectable,
       },
     );
@@ -109,6 +164,14 @@ export default class EdgeWrapper extends Component<Signature> {
             aria-label={{this.ariaLabel layout.edge}}
             aria-describedby={{if this.isFocusable (concat "ember-flow__edge-desc-" @store.id)}}
             aria-roledescription="edge"
+            {{CaptureElement this.setElement}}
+            {{on "click" this.onClick}}
+            {{on "contextmenu" this.onContextMenu}}
+            {{on "dblclick" this.onDoubleClick}}
+            {{on "mouseenter" this.onMouseEnter}}
+            {{on "mousemove" this.onMouseMove}}
+            {{on "mouseleave" this.onMouseLeave}}
+            {{on "keydown" this.onKeyDown}}
           >
             <this.typeInfo.component
               @id={{layout.edge.id}}
@@ -119,6 +182,7 @@ export default class EdgeWrapper extends Component<Signature> {
               @selected={{layout.edge.selected}}
               @animated={{layout.edge.animated}}
               @selectable={{this.isSelectable}}
+              @reconnectable={{this.isReconnectable}}
               @deletable={{layout.edge.deletable}}
               @label={{layout.edge.label}}
               @labelStyle={{layout.edge.labelStyle}}

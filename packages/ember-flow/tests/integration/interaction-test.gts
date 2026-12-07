@@ -162,4 +162,48 @@ module('Integration | interaction', function (hooks) {
     await measured();
     assert.dom('.probe').hasText('hooks|1|A');
   });
+
+  test('edges: click selects, labels and markers render, simplebezier draws', async function (assert) {
+    const state = new Controlled(
+      [
+        { id: 'a', position: { x: 0, y: 0 }, data: { label: 'A' } },
+        { id: 'b', position: { x: 0, y: 200 }, data: { label: 'B' } },
+      ],
+      [
+        {
+          id: 'a-b',
+          source: 'a',
+          target: 'b',
+          type: 'simplebezier',
+          label: 'hello',
+          markerEnd: { type: 'arrowclosed' as never },
+        },
+      ],
+    );
+    let clicked: string | undefined;
+    const onEdgeClick = ({ edge }: { edge: Edge }) => (clicked = edge.id);
+    await render(
+      <template>
+        <EmberFlow
+          @id="e"
+          @nodes={{state.nodes}}
+          @edges={{state.edges}}
+          @onNodesChange={{state.onNodesChange}}
+          @onEdgesChange={{state.onEdgesChange}}
+          @onEdgeClick={{onEdgeClick}}
+        />
+      </template>,
+    );
+    await measured();
+    await waitUntil(() => document.querySelector('.ember-flow__edge-textwrapper[visibility="visible"]'));
+
+    assert.dom('.ember-flow__edge-simplebezier .ember-flow__edge-path').hasAttribute('d', /^M.* C/);
+    assert.dom('.ember-flow__edge-text').hasText('hello');
+    assert.dom('marker#e__type\\=arrowclosed').exists();
+
+    await click('.ember-flow__edge[data-id="a-b"]');
+    assert.dom('.ember-flow__edge[data-id="a-b"]').hasClass('selected');
+    assert.true(state.edges[0]?.selected, 'selection reached the controlled edges');
+    assert.strictEqual(clicked, 'a-b');
+  });
 });

@@ -1,7 +1,7 @@
 import { htmlSafe, type SafeString } from '@ember/template';
 import type { Styles } from '../types.ts';
 
-const UNITLESS = new Set(['zIndex', 'z-index', 'opacity', 'flex', 'flexGrow', 'flexShrink', 'order', 'fontWeight', 'lineHeight']);
+const UNITLESS = new Set(['zIndex', 'z-index', 'opacity', 'flex', 'flexGrow', 'flexShrink', 'order', 'fontWeight', 'lineHeight', 'strokeWidth', 'stroke-width', 'strokeOpacity', 'fillOpacity']);
 
 function toKebab(key: string) {
   return key.startsWith('--') ? key : key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);

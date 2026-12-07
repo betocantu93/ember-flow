@@ -1,6 +1,7 @@
 import type {
   ColorMode,
   ConnectionLineType,
+  EdgeMarkerType,
   ConnectionMode,
   CoordinateExtent,
   DefaultEdgeOptionsBase,
@@ -183,6 +184,17 @@ export interface EmberFlowOptions<NodeType extends Node = Node, EdgeType extends
   snapGrid?: SnapGrid;
   connectionMode?: ConnectionMode;
   connectionLineType?: ConnectionLineType;
+  connectionLineStyle?: Styles;
+  /** Vue Flow's connection line options; `markerStart`/`markerEnd` get marker definitions. */
+  connectionLineOptions?: {
+    type?: ConnectionLineType;
+    style?: Styles;
+    class?: string;
+    markerStart?: EdgeMarkerType;
+    markerEnd?: EdgeMarkerType;
+  };
+  /** Color of edge markers that don't set one. */
+  defaultMarkerColor?: string;
   connectionRadius?: number;
   connectOnClick?: boolean;
   isValidConnection?: IsValidConnection<EdgeType>;
