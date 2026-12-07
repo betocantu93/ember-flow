@@ -8,9 +8,11 @@ Node-based UIs for Ember: a port of [xyflow](https://github.com/xyflow/xyflow) (
 
 xyflow's framework-agnostic Playwright specs are vendored byte-for-byte in [`tests/playwright/e2e`](./tests/playwright/e2e) (pinned in `UPSTREAM.json`) and run against Ember with `FRAMEWORK=ember`. CI fails if a vendored file is edited; parity is reached by changing Ember Flow, never the tests.
 
-| Milestone | Chromium |
-| --- | --- |
-| M1 | 30 passed · 6 skipped upstream · 56 to go |
+| Milestone | Chromium | Firefox | WebKit |
+| --- | --- | --- | --- |
+| M1 | 30 ✓ · 56 to go | 29 ✓ · 54 to go | 29 ✓ · 54 to go |
+
+92 specs per browser; the rest are skipped upstream for that browser.
 
 ## Layout
 
