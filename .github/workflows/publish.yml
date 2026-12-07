@@ -52,16 +52,18 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           cache: pnpm
       - if: steps.version.outputs.publish == 'true'
-        run: npm install -g npm@latest # trusted publishing needs npm >= 11.5.1
+        run: npm install -g npm@latest # npm stage needs npm >= 11.15
       - if: steps.version.outputs.publish == 'true'
         run: pnpm install --frozen-lockfile
       - if: steps.version.outputs.publish == 'true'
         run: pnpm build
 
-      - name: Publish
+      # The trusted publisher only allows staging: the version goes public when a maintainer
+      # approves it (npmjs.com → Staged Packages, or `npm stage list` + `npm stage approve <id>`).
+      - name: Stage on npm
         if: steps.version.outputs.publish == 'true'
         working-directory: packages/ember-flow
-        run: npm publish --provenance --access public
+        run: npm stage publish --provenance --access public
 
       - name: Tag and GitHub release
         if: steps.version.outputs.publish == 'true'

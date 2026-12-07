@@ -9,7 +9,10 @@ Only `packages/ember-flow` is published; every other workspace package is privat
 2. When CI passes on that commit, `.github/workflows/publish.yml` sees the version is not on npm yet,
    stages it on npm with provenance, and creates the `v<version>` tag and GitHub release (notes
    generated from the commits).
-3. Approve the staged version on npmjs.com. Until then `latest` stays on the previous version.
+3. Approve the staged version: npmjs.com → Staged Packages → Approve, or from a terminal
+   `npm stage list ember-xyflow` then `npm stage approve <stage-id>` (asks for 2FA). Until then
+   `latest` stays on the previous version. A push that reaches main before you approve fails the
+   Publish job (that version is already staged); approve and it settles.
 
 Pushes that don't change the version publish nothing. To retry a failed publish, run the Publish
 workflow by hand (Actions → Publish → Run workflow).
@@ -18,8 +21,8 @@ workflow by hand (Actions → Publish → Run workflow).
 
 npm trusted publishing (OIDC), no token. The trusted publisher on npmjs.com for `ember-xyflow` names
 this repository, the `publish.yml` workflow and the `release` GitHub environment (the job declares
-`environment: release`; both must match). Its permission is stage publish: the workflow uploads the
-version, and it goes public only after a maintainer approves it on npmjs.com.
+`environment: release`; both must match). Its permission is stage publish, so the workflow runs `npm stage publish`
+(a plain `npm publish` is refused) and the version goes public only after a maintainer approves it.
 
 GitHub Pages (docs): Settings → Pages → Source: GitHub Actions.
 
