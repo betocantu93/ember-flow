@@ -5,6 +5,7 @@
     <li><a href="/examples/color-mode">Color mode</a></li>
     <li><a href="/examples/shadow-dom">Shadow DOM</a></li>
     <li><a href="/examples/reconnect">Reconnect edges</a></li>
+    <li><a href="/examples/plugins">Plugins: resizer, toolbars, minimap, controls</a></li>
     <li><a href="/tests/generic/pane/general">Generic test: pane/general</a></li>
   </ul>
 </template>

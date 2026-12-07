@@ -985,6 +985,13 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
    * React Flow semantics: a `fitView` queued or running shares one promise with later calls; it
    * settles when the last fit ends (true) or is interrupted (false).
    */
+  /** Toggles dragging, connecting and selecting together (the Controls lock button). */
+  setInteractive = (isInteractive: boolean) => {
+    this.nodesDraggable = isInteractive;
+    this.nodesConnectable = isInteractive;
+    this.elementsSelectable = isInteractive;
+  };
+
   fitView = (options?: FitViewOptions<NodeType>): Promise<boolean> => {
     if (!this.panZoom) {
       return Promise.resolve(false);

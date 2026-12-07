@@ -1,6 +1,13 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { addEdge, EmberFlow, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-flow';
+import {
+  addEdge,
+  Background,
+  Controls,
+  EmberFlow,
+  MiniMap,
+  Panel,
+  type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-flow';
 import type { FlowConfig } from './types.ts';
 
 /**
@@ -44,7 +51,13 @@ export default class Flow extends Component<{ Args: { config: FlowConfig } }> {
         @onEdgesChange={{this.onEdgesChange}}
         @onConnect={{this.onConnect}}
         @options={{this.options}}
-      />
+      >
+        {{! like upstream's Flow.vue: plugins render when the config has props for them }}
+        {{#if @config.controlsProps}}<Controls />{{/if}}
+        {{#if @config.panelProps}}<Panel />{{/if}}
+        {{#if @config.minimapProps}}<MiniMap />{{/if}}
+        {{#if @config.backgroundProps}}<Background />{{/if}}
+      </EmberFlow>
     </div>
   </template>
 }

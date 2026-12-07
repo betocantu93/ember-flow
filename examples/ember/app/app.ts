@@ -14,6 +14,7 @@ Router.map(function () {
     this.route('color-mode');
     this.route('shadow-dom');
     this.route('reconnect');
+    this.route('plugins');
   });
 });
 
