@@ -109,4 +109,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build && pnpm docs:build # demos import the addon's dist/ and dist-css/
+      - run: pnpm build && DOCS_BASE=/ember-flow/ pnpm docs:build # demos import the addon's dist/ and dist-css/
+      - run: pnpm --filter playwright exec playwright install --with-deps chromium
+      # load every page and demo: the build alone doesn't catch a demo that crashes at runtime
+      - run: node tests/playwright/docs-smoke.mjs base=/ember-flow/

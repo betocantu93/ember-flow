@@ -4,6 +4,7 @@
  */
 import { provide, getContext, hasContext } from 'ember-provide-consume-context';
 import { initialize } from 'ember-provide-consume-context/initializers/glimmer-overrides';
+import { getOwner } from '@ember/owner';
 import type { FlowStore } from './store/flow-store.ts';
 
 export const STORE = 'ember-flow:store';
@@ -26,8 +27,25 @@ export function setupEmberFlow(): void {
 
 export { provide };
 
+/**
+ * `hasContext`, safe in a `renderComponent` root. Such a root's owner defaults to a plain `{}`, and
+ * when no provider is found the library falls back to `owner.lookup('renderer:-dom')`, which throws.
+ * A provider inside the root is found before that fallback, so a missing `lookup` means none.
+ */
+function has(context: object, key: string): boolean {
+  const owner = getOwner(context) as { lookup?: unknown } | undefined;
+  if (owner && typeof owner.lookup !== 'function') {
+    try {
+      return hasContext(context, key as never);
+    } catch {
+      return false;
+    }
+  }
+  return hasContext(context, key as never);
+}
+
 export function consumeStore(context: object): FlowStore {
-  const store = getContext(context, STORE) as FlowStore | undefined;
+  const store = has(context, STORE) ? (getContext(context, STORE) as FlowStore) : undefined;
   if (!store) {
     throw new Error(
       '[Ember Flow]: no flow found. Ember Flow components and hooks must be rendered inside <EmberFlow> or <EmberFlowProvider>.',
@@ -37,15 +55,15 @@ export function consumeStore(context: object): FlowStore {
 }
 
 export function maybeConsumeStore(context: object): FlowStore | undefined {
-  return hasContext(context, STORE) ? (getContext(context, STORE) as FlowStore) : undefined;
+  return has(context, STORE) ? (getContext(context, STORE) as FlowStore) : undefined;
 }
 
 export function consumeNodeId(context: object): string | undefined {
-  return hasContext(context, NODE_ID) ? (getContext(context, NODE_ID) as string) : undefined;
+  return has(context, NODE_ID) ? (getContext(context, NODE_ID) as string) : undefined;
 }
 
 export function consumeEdgeId(context: object): string | undefined {
-  return hasContext(context, EDGE_ID) ? (getContext(context, EDGE_ID) as string) : undefined;
+  return has(context, EDGE_ID) ? (getContext(context, EDGE_ID) as string) : undefined;
 }
 
 // Must run before the first render that provides context (see above).
