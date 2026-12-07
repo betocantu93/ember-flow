@@ -39,9 +39,9 @@ Template-only components work too:
 
 ```gts
 import type { TOC } from '@ember/component/template-only';
-import { Handle, Position, type NodeProps } from 'ember-flow';
+import { Handle, Position, type Node, type NodeProps } from 'ember-flow';
 
-const LabelNode: TOC<{ Args: NodeProps }> = <template>
+const LabelNode: TOC<{ Args: NodeProps<Node<{ label: string }>> }> = <template>
   <Handle @type="target" @position={{Position.Top}} />
   {{@data.label}}
   <Handle @type="source" @position={{Position.Bottom}} />
@@ -59,14 +59,14 @@ An unknown `type` falls back to the `default` node.
 | `@type` | `"source"` | `"source"` or `"target"` |
 | `@position` | `Position.Top` | side of the node: `Position.Top`, `Right`, `Bottom`, `Left` |
 | `@id` | `null` | needed when a node has more than one handle of the same type; edges pick it with `sourceHandle` / `targetHandle` |
-| `@isConnectable` | the flow's `@nodesConnectable` | |
-| `@isConnectableStart`, `@isConnectableEnd` | `true` | |
+| `@isConnectable` | the flow's `@nodesConnectable` | `true`, `false`, `"single"`, a maximum number of edges, or a function; pass the node's <code v-pre>@isConnectable={{@isConnectable}}</code> to respect its `connectable` field |
+| `@isConnectableStart`, `@isConnectableEnd` | `true` | whether a connection can start or end here |
+| `@isValidConnection` | the flow's | validation for connections that start here |
+| `@onConnect`, `@onDisconnect` | | called with the connections added to or removed from this handle |
 
 Handles render their block, and pass `...attributes` to their element, so they can be styled and positioned with CSS. Ember Flow measures handle positions from the DOM after render (as React Flow does), and edges are drawn between those points.
 
-::: info Coming soon
-Connecting by dragging from a handle or clicking two handles (`@onConnect`, `isValidConnection`, the connection line) lands with the connections milestone. Today handles are where edges attach, not yet where users create them.
-:::
+Users drag from a handle to another, or click two handles, to create an edge. See [Connections](/guide/connections) for `@onConnect`, validation and the connection line.
 
 ## Interactive content
 
@@ -76,6 +76,27 @@ Inputs, buttons and other controls inside a node should get the `nodrag` class (
 
 Nodes are immutable, so a node changes its data by asking the owner of the nodes for a new node object. In the demo above, the owner passes an `onChange` callback in `data` (as React Flow's examples do), and replaces only the nodes that change. Because the flow is controlled, the new `@nodes` array is the only source of truth.
 
-::: info Coming soon
-`useEmberFlow(this).updateNodeData(id, data)` from inside the node, without a callback in `data`.
-:::
+Without a callback in `data`, the node can ask the flow instead. `updateNodeData` merges into the node's `data`; in a controlled flow it arrives in `@onNodesChange` as a `replace` change, in a managed flow the store applies it.
+
+```gts
+import Component from '@glimmer/component';
+import { on } from '@ember/modifier';
+import { useEmberFlow, type Node, type NodeProps } from 'ember-flow';
+
+class TextNode extends Component<{ Args: NodeProps<Node<{ text: string }>> }> {
+  flow = useEmberFlow(this);
+
+  onInput = (event: Event) =>
+    this.flow.updateNodeData(this.args.id, { text: (event.target as HTMLInputElement).value });
+
+  <template>
+    <input class="nodrag" value={{@data.text}} {{on "input" this.onInput}} />
+  </template>
+}
+```
+
+See [Hooks](/guide/hooks) for the rest (`useNodeConnections`, `useNodesData`, `useUpdateNodeInternals`, ...).
+
+## Toolbars and resizing
+
+`NodeToolbar` and `NodeResizer` go inside a node component and find their node through context. See [Plugins](/guide/plugins#nodetoolbar).

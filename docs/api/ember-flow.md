@@ -16,7 +16,7 @@ Args are React Flow's prop names, camelCased as in React. Every arg below is als
 - **Block:** renders inside the root element, outside the viewport (it does not pan or zoom). Yields the [`FlowStore`](/api/store).
 - **Signature:** `EmberFlowSignature<NodeType, EdgeType>`.
 
-The **Status** column says what the current build does with each arg. "Stored" means the value is accepted and kept in the store, but the feature that reads it is not built yet. Those features (dragging, selection, connections, deletion, keyboard a11y) are coming soon.
+The **Status** column says what the current build does with each arg. Almost everything works; the few args that are only stored (accepted and kept in the store, but not read by any feature yet) say so.
 
 ## Elements
 
@@ -25,22 +25,22 @@ The **Status** column says what the current build does with each arg. "Stored" m
 | `@nodes` | `Node[]` | `[]` | works |
 | `@edges` | `Edge[]` | `[]` | works |
 | `@nodeTypes` | `Record<string, NodeComponent>` | built-ins: `input`, `default`, `output`, `group` | works |
-| `@edgeTypes` | `Record<string, EdgeComponent>` | built-ins: `default`, `straight`, `step`, `smoothstep`, `simplebezier` | works (`simplebezier` draws a bezier for now) |
+| `@edgeTypes` | `Record<string, EdgeComponent>` | built-ins: `default`, `straight`, `step`, `smoothstep`, `simplebezier` | works |
 | `@defaultEdgeOptions` | `DefaultEdgeOptions` | | works (merged under every edge) |
 | `@nodeOrigin` | `[number, number]` | `[0, 0]` | works |
-| `@nodeExtent` | `CoordinateExtent` | infinite | works (clamps positions on commit) |
+| `@nodeExtent` | `CoordinateExtent` | infinite | works |
 | `@elevateNodesOnSelect` | `boolean` | `true` | works |
 | `@elevateEdgesOnSelect` | `boolean` | `true` | works |
 | `@zIndexMode` | `ZIndexMode` | `"basic"` | works |
-| `@onlyRenderVisibleElements` | `boolean` | `false` | stored |
-| `@id` | `string` | `"1"`, `"2"`, ... per flow | works (used in DOM ids) |
+| `@onlyRenderVisibleElements` | `boolean` | `false` | stored; every node and edge renders |
+| `@id` | `string` | `"1"`, `"2"`, ... per flow | works (used in DOM, marker and pattern ids) |
 
 ## Viewport
 
 | Arg | Type | Default | Status |
 | --- | --- | --- | --- |
 | `@defaultViewport` | `Partial<Viewport>` | `{ x: 0, y: 0, zoom: 1 }` | works |
-| `@viewport` | `Viewport` | | initial value only; controlled viewport coming soon |
+| `@viewport` | `Viewport` | | initial value only; later changes are not applied (use `flow.setViewport`) |
 | `@fitView` | `boolean` | `false` | works |
 | `@fitViewOptions` | `FitViewOptions` | | works |
 | `@minZoom` | `number` | `0.5` | works |
@@ -62,74 +62,95 @@ The **Status** column says what the current build does with each arg. "Stored" m
 
 ## Interaction
 
+See [Interaction](/guide/interaction) and [Connections](/guide/connections).
+
 | Arg | Type | Default | Status |
 | --- | --- | --- | --- |
-| `@nodesDraggable` | `boolean` | `true` | stored (sets the `draggable` class) |
-| `@nodesConnectable` | `boolean` | `true` | stored (sets handle classes) |
-| `@nodesFocusable` | `boolean` | `true` | works (`tabindex`, `role`) |
+| `@nodesDraggable` | `boolean` | `true` | works |
+| `@nodesConnectable` | `boolean` | `true` | works |
+| `@nodesFocusable` | `boolean` | `true` | works |
 | `@edgesFocusable` | `boolean` | `true` | works |
-| `@elementsSelectable` | `boolean` | `true` | stored (sets the `selectable` class) |
-| `@edgesReconnectable` | `boolean` | `true` | stored |
-| `@selectNodesOnDrag` | `boolean` | `true` | stored |
-| `@nodeDragThreshold` | `number` | `1` | stored |
-| `@snapToGrid` | `boolean` | `false` | used by `screenToFlowPosition` |
-| `@snapGrid` | `[number, number]` | `[15, 15]` | used by `screenToFlowPosition` |
-| `@selectionOnDrag` | `boolean` | `false` | stored |
-| `@selectionMode` | `SelectionMode` | `"full"` | stored |
-| `@selectionKeyCode` | `KeyCode` | `"Shift"` | tracked (disables pan while held) |
-| `@multiSelectionKeyCode` | `KeyCode` | `"Meta"` on macOS, else `"Control"` | stored |
-| `@deleteKeyCode` | `KeyCode` | `"Backspace"` | stored |
-| `@noDragClassName` | `string` | `"nodrag"` | stored (put on handles) |
-| `@connectionMode` | `ConnectionMode` | `"strict"` | works for edge handle lookup |
-| `@connectionLineType` | `ConnectionLineType` | `"default"` (bezier) | stored |
-| `@connectionRadius` | `number` | `20` | stored |
-| `@connectOnClick` | `boolean` | `true` | stored |
-| `@isValidConnection` | `IsValidConnection` | | stored |
-| `@reconnectRadius` | `number` | `10` | stored |
-| `@autoPanOnConnect`, `@autoPanOnNodeDrag`, `@autoPanOnNodeFocus`, `@autoPanOnSelection` | `boolean` | `true` | stored |
-| `@autoPanSpeed` | `number` | `15` | stored |
-| `@onBeforeDelete` | `OnBeforeDelete` | | stored |
+| `@elementsSelectable` | `boolean` | `true` | works |
+| `@edgesReconnectable` | `boolean` | `true` | works (needs a reconnect callback) |
+| `@selectNodesOnDrag` | `boolean` | `true` | works |
+| `@nodeDragThreshold` | `number` | `1` | works |
+| `@snapToGrid` | `boolean` | `false` | works |
+| `@snapGrid` | `[number, number]` | `[15, 15]` | works |
+| `@selectionOnDrag` | `boolean` | `false` | works |
+| `@selectionMode` | `SelectionMode` | `"full"` | works |
+| `@selectionKeyCode` | `KeyCode` | `"Shift"` | works |
+| `@multiSelectionKeyCode` | `KeyCode` | `"Meta"` on macOS, else `"Control"` | works |
+| `@deleteKeyCode` | `KeyCode` | `"Backspace"` | works (`null` turns it off) |
+| `@noDragClassName` | `string` | `"nodrag"` | works |
+| `@connectionMode` | `ConnectionMode` | `"strict"` | works |
+| `@connectionLineType` | `ConnectionLineType` | `"default"` (bezier) | works |
+| `@connectionLineStyle` | `Styles` | | works |
+| `@connectionLineOptions` | `{ type?, style?, class?, markerStart?, markerEnd? }` | | works (Vue Flow's form) |
+| `@connectionLineComponent` | `ComponentLike<{ Args: ConnectionLineComponentProps }>` | | works |
+| `@connectionRadius` | `number` | `20` | works |
+| `@connectionDragThreshold` | `number` | `1` | works |
+| `@connectOnClick` | `boolean` | `true` | works |
+| `@isValidConnection` | `IsValidConnection` | | works |
+| `@reconnectRadius` | `number` | `10` | works |
+| `@defaultMarkerColor` | `string` | `"#b1b1b7"` | works |
+| `@autoPanOnConnect`, `@autoPanOnNodeDrag`, `@autoPanOnNodeFocus`, `@autoPanOnSelection` | `boolean` | `true` | works |
+| `@autoPanSpeed` | `number` | `15` | works |
+| `@onBeforeDelete` | `OnBeforeDelete` | | works |
 
 ## Appearance and accessibility
 
 | Arg | Type | Default | Status |
 | --- | --- | --- | --- |
 | `@forceColorMode` | `"light" \| "dark"` | | works (adds the class to the root) |
-| `@colorMode` | `"light" \| "dark" \| "system"` | | stored; the theme follows a `.dark` ancestor today |
-| `@disableKeyboardA11y` | `boolean` | `false` | works (drops `aria-describedby`) |
-| `@ariaLabelConfig` | `Partial<AriaLabelConfig>` | xyflow's English labels | works (handle labels) |
+| `@colorMode` | `"light" \| "dark" \| "system"` | | stored; the theme follows a `.dark` ancestor, or `@forceColorMode` |
+| `@disableKeyboardA11y` | `boolean` | `false` | works |
+| `@ariaLabelConfig` | `Partial<AriaLabelConfig>` | xyflow's English labels | works |
 
 ## Events
 
-Callbacks are args, not DOM events. Names and payloads follow React Flow.
+Callbacks are args, not DOM events. Names follow React Flow. Payloads are one object, as in Vue Flow, where React Flow passes several arguments.
 
 | Arg | Payload | Status |
 | --- | --- | --- |
-| `@onNodesChange` | `NodeChangeset` | works (dimension changes today); makes nodes [controlled](/guide/concepts#controlled-vs-managed) |
-| `@onEdgesChange` | `EdgeChangeset` | makes edges controlled; no edge changes are emitted yet |
+| `@onNodesChange` | `NodeChangeset` | works; makes nodes [controlled](/guide/concepts#controlled-vs-managed) |
+| `@onEdgesChange` | `EdgeChangeset` | works; makes edges controlled |
 | `@onNodesUpdate` | `Node[]` | works (managed mode: the nodes after the store applied a change) |
-| `@onEdgesUpdate` | `Edge[]` | managed mode; no edge changes are emitted yet |
+| `@onEdgesUpdate` | `Edge[]` | works (managed mode) |
 | `@onMoveStart`, `@onMove`, `@onMoveEnd` | `{ event, viewport }` | works |
-| `@onViewportChangeStart`, `@onViewportChangeEnd` | `Viewport` | works |
-| `@onViewportChange` | `Viewport` | works |
-| `@onPaneClick` | `MouseEvent` | works |
-| `@onPaneContextMenu` | `MouseEvent` | works |
+| `@onViewportChangeStart`, `@onViewportChange`, `@onViewportChangeEnd` | `Viewport` | works |
+| `@onPaneClick`, `@onPaneContextMenu` | `MouseEvent` | works |
+| `@onPaneScroll` | `WheelEvent` | works |
+| `@onPaneMouseEnter`, `@onPaneMouseMove`, `@onPaneMouseLeave` | `PointerEvent` | works |
+| `@onNodeClick`, `@onNodeDoubleClick`, `@onNodeContextMenu` | `{ event, node }` | works |
+| `@onNodeMouseEnter`, `@onNodeMouseMove`, `@onNodeMouseLeave` | `{ event, node }` | works |
+| `@onNodeDragStart`, `@onNodeDrag`, `@onNodeDragStop` | `{ event, node, nodes }` | works |
+| `@onEdgeClick`, `@onEdgeDoubleClick`, `@onEdgeContextMenu` | `{ event, edge }` | works |
+| `@onEdgeMouseEnter`, `@onEdgeMouseMove`, `@onEdgeMouseLeave` | `{ event, edge }` | works |
+| `@onSelectionChange` | `{ nodes, edges }` | works |
+| `@onSelectionStart`, `@onSelectionEnd` | `PointerEvent` | works (selection box) |
+| `@onSelectionDragStart`, `@onSelectionDrag`, `@onSelectionDragStop` | `{ event, node, nodes }` | works (dragging the selection box) |
+| `@onSelectionContextMenu` | `{ event, nodes }` | works |
+| `@onNodesDelete` | `Node[]` | works |
+| `@onEdgesDelete` | `Edge[]` | works |
+| `@onDelete` | `{ nodes, edges }` | works |
+| `@onConnect` | `Connection` | works |
+| `@onConnectStart`, `@onClickConnectStart` | `{ event, nodeId, handleId, handleType }` | works |
+| `@onConnectEnd`, `@onClickConnectEnd` | `{ event, connectionState }` | works |
+| `@onReconnectStart` | `{ event, edge, handleType }` | works |
+| `@onReconnect` | `{ event, edge, connection }` | works |
+| `@onReconnectEnd` | `{ event, edge, handleType, connectionState }` | works |
 | `@onError` | `(code, message)` | works (invalid and duplicate ids); without it, a warning is logged in development |
-| `@onInit`, `@onNodesInitialized` | | coming soon |
-| `@onNodeClick`, `@onEdgeClick` | `{ event, node }` / `{ event, edge }` | coming soon |
-| `@onNodeDragStart`, `@onNodeDrag`, `@onNodeDragStop` | | coming soon |
-| `@onConnect`, `@onConnectStart`, `@onConnectEnd`, `@onClickConnectStart`, `@onClickConnectEnd` | | coming soon |
-| `@onReconnect`, `@onReconnectStart`, `@onReconnectEnd` | | coming soon |
-| `@onSelectionChange` | | coming soon |
+| `@onInit`, `@onNodesInitialized` | | in the type, not called yet; use `@fitView`, or `useNodesInitialized` / `flow.nodesInitialized` |
 
 ## Other exports
 
 From `ember-flow`:
 
-- Components: `EmberFlow`, `Handle` ([custom nodes](/guide/custom-nodes#handles)), and the edge components `BaseEdge`, `BezierEdge`, `StraightEdge`, `StepEdge`, `SmoothStepEdge` for custom edges.
-- `FlowStore` (the class, mostly for types), `setupEmberFlow()`.
+- Components: `EmberFlow`, `Handle` ([custom nodes](/guide/custom-nodes#handles)).
+- Edges: `BaseEdge`, `EdgeText`, `EdgeLabelRenderer`, and the built-in edge components `BezierEdge`, `StraightEdge`, `StepEdge`, `SmoothStepEdge`, `SimpleBezierEdge` ([custom edges](/guide/edges#custom-edges)).
+- Plugins: `Background` (and `BackgroundVariant`), `Controls`, `ControlButton`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar`, `NodeResizer`, `NodeResizeControl` (and `ResizeControlVariant`), `ViewportPortal` ([plugins](/guide/plugins)).
+- Hooks: `useEmberFlow`, `useStore`, `useNodeId`, `useEdgeId`, `useNodes`, `useEdges`, `useViewport`, `useNode`, `useInternalNode`, `useEdge`, `useNodesData`, `useConnection`, `useNodesInitialized`, `useUpdateNodeInternals`, `useKeyPress`, `useNodeConnections`, `useHandleConnections` (deprecated), `useOnViewportChange`, `useOnSelectionChange` ([hooks](/guide/hooks)).
+- `FlowStore` (the class, mostly for types), `setupEmberFlow()`, `getSimpleBezierPath`.
 - Re-exported from `@xyflow/system`, as React Flow does: `addEdge`, `applyNodeChanges`, `applyEdgeChanges`, `NodeChangeset`, `EdgeChangeset`, `reconnectEdge`, `getBezierPath`, `getSmoothStepPath`, `getStraightPath`, `getIncomers`, `getOutgoers`, `getConnectedEdges`, `getNodesBounds`, `getViewportForBounds`, and the enums `Position`, `MarkerType`, `ConnectionLineType`, `ConnectionMode`, `PanOnScrollMode`, `SelectionMode`.
 
-::: info Coming soon
-`Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `NodeResizer`, `EdgeLabelRenderer`, `ViewportPortal`, `EmberFlowProvider` and the hooks.
-:::
+Not built yet: `<EmberFlowProvider>` (a store for components outside `<EmberFlow>`) and React Flow's `Attribution`.

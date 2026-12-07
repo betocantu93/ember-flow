@@ -1,7 +1,7 @@
 # Ember Flow: design
 
 Ember port of xyflow (React Flow / Svelte Flow / Vue Flow) on top of `@xyflow/system`.
-Status: design, approved for implementation. Date: 2026-12-07.
+Status: M0-M5 implemented (the vendored Playwright suite passes on Chromium: 85 passed, 0 failed); M6-M8 open. Design date: 2026-12-07.
 
 Reference checkout: `/home/user/xyflow` at `be5dc66a0918e1b8c0ab42cdf5b723eed4241036`.
 Primary model: `packages/vue` (`@xyflow/vue` 2.0.3). Where Vue and React disagree, this document says which one Ember follows.
@@ -127,7 +127,7 @@ import 'ember-flow/style.css';
 
 | Passed | Mode | Behaviour |
 |---|---|---|
-| `@nodes` + `@onNodesChange` | controlled (React semantics) | Store emits a `NodeChangeset`; the user does `this.nodes = changes.applyTo(this.nodes)`. `applyNodeChanges(changes, nodes)` is also exported. |
+| `@nodes` + `@onNodesChange` | controlled (React semantics) | Store emits a `NodeChangeset`; the user does `this.nodes = changes.applyTo(this.nodes)`. `applyNodeChanges(nodes, changes)` is also exported (nodes first, as in `@xyflow/system`'s `changes/apply.ts`). |
 | `@nodes` without `@onNodesChange` | managed (Vue `v-model` / React `defaultNodes` semantics) | `@nodes` seeds the store and re-seeds whenever the arg identity changes; the store auto-applies its own changes. Read back with `flow.getNodes()`, `useNodes(this)`, or `@onNodesUpdate`(next array). |
 | neither | managed, empty | driven through the instance (`flow.addNodes`, `setNodes`). |
 
@@ -342,17 +342,17 @@ The test page gives `#ember-testing` a fixed 800x600 size with no scale transfor
 
 Each milestone ends with: listed specs green in chromium locally, QUnit for the new surface, `pnpm lint` clean. "Green" counts upstream-skipped tests as passing.
 
-| # | Scope | Specs that go green |
-|---|---|---|
-| **M0** Foundations | Monorepo move; `sync-xyflow-tests.mjs` + `UPSTREAM.json`; `examples/ember` app with router, harness shell and 13 configs ported as data; Playwright config; CSS pipeline producing `dist/style.css`; CI (lint, QUnit, e2e, `sync --check`). Spikes: S1 context library on 7.4.2 + strict resolver (R1); S2 `in-element` from inside `<svg>` to an HTML target (R3); S3 `ember-source` floor for `@ember/reactive/collections` (R4); S4 a gjs component importing `ember-flow` mounted by `renderComponent` inside VitePress (R11) | `reconnect-edge` (4). Also trivially: `connection-hooks`, `measurement-race`, `nodes-data-hooks` (all skipped) |
-| **M1** Pane and viewport | `FlowStore` (state, sync modifier, key presses), `<EmberFlow>` shell, ZoomPane + `panZoom` modifier, Pane, Viewport, pane resize, viewport helpers with promise semantics, `@onMove*`, `@defaultViewport`, activation keys | `pane`: pan, scroll-zoom, minZoom, maxZoom, panOnScroll, initialViewport, activation keys (7 of 12) |
-| **M2** Nodes | commit layer + lookups, NodeRenderer, NodeWrapper, measurement, built-in node types, `<Handle>` (render + bounds only), `drag` modifier, click select, `selectNodesOnDrag`, auto-pan on drag, parent extent, fitView on init + queued fitView, a11y descriptions + aria-live + keyboard move, delete key, hidden/class/style, `useEmberFlow`, `useNodeId`, intersection helpers, color mode | `props`, `shadow-dom`, `intersection-origin`, `parent-extent-autopan`, `viewport`; `nodes`: selection-by-click, dragging, drag handle, auto-pan stop, keyboard, hidden/classes/styles; `pane` autoPanOnNodeDrag |
-| **M3** Edges | EdgeRenderer, EdgeWrapper, built-in edge types, `BaseEdge`, `EdgeText`, markers (`createMarkerIds`), z-index/elevation, edge select / multi-select / delete, `interactionWidth`, aria-label, `onlyRenderVisibleElements`, `<EdgeLabelRenderer>` | `edges` (17); `nodes` "deleting a node and its edges" |
-| **M4** Connections and selection | XYHandle drag-connect + click-connect, ConnectionLine (+ custom), `isValidConnection`, `connectionMode`, reconnect anchors, user marquee, `selectionOnDrag`, NodesSelection (+ its drag), multi-selection, touch pan vs selection | `click-connect` (6); `nodes` complete (20); `pane` complete (12) |
-| **M5** Plugins | `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `NodeResizer`, `EdgeToolbar`, `ViewportPortal`, Attribution | `background` (2), `node-toolbar` (2) -> **all 15 specs green** |
-| **M6** Hooks, provider, hardening | full hook table (2.3), `<EmberFlowProvider>`, `<FlowContext>`, `onSelectionChange`, `onBeforeDelete`, `onError` codes, QUnit ports of the three React-only specs, firefox + webkit green in CI, perf pass on the stress example (1k nodes drag at 60fps) | all specs x 3 browsers |
-| **M7** Docs | VitePress site (section 7), examples ported, deployed | none |
-| **M8** Release 0.1.0 | README, publint, try scenarios (6.8 LTS, 6.12 LTS, latest, beta, alpha), release-plan, npm publish, upstream PR proposing `ember` in the README/test matrix | none |
+| # | Scope | Specs that go green | Status |
+|---|---|---|---|
+| **M0** Foundations | Monorepo move; `sync-xyflow-tests.mjs` + `UPSTREAM.json`; `examples/ember` app with router, harness shell and 13 configs ported as data; Playwright config; CSS pipeline producing `dist/style.css`; CI (lint, QUnit, e2e, `sync --check`). Spikes: S1 context library on 7.4.2 + strict resolver (R1); S2 `in-element` from inside `<svg>` to an HTML target (R3); S3 `ember-source` floor for `@ember/reactive/collections` (R4); S4 a gjs component importing `ember-flow` mounted by `renderComponent` inside VitePress (R11) | `reconnect-edge` (4). Also trivially: `connection-hooks`, `measurement-race`, `nodes-data-hooks` (all skipped) | done |
+| **M1** Pane and viewport | `FlowStore` (state, sync modifier, key presses), `<EmberFlow>` shell, ZoomPane + `panZoom` modifier, Pane, Viewport, pane resize, viewport helpers with promise semantics, `@onMove*`, `@defaultViewport`, activation keys | `pane`: pan, scroll-zoom, minZoom, maxZoom, panOnScroll, initialViewport, activation keys (7 of 12) | done |
+| **M2** Nodes | commit layer + lookups, NodeRenderer, NodeWrapper, measurement, built-in node types, `<Handle>` (render + bounds only), `drag` modifier, click select, `selectNodesOnDrag`, auto-pan on drag, parent extent, fitView on init + queued fitView, a11y descriptions + aria-live + keyboard move, delete key, hidden/class/style, `useEmberFlow`, `useNodeId`, intersection helpers, color mode | `props`, `shadow-dom`, `intersection-origin`, `parent-extent-autopan`, `viewport`; `nodes`: selection-by-click, dragging, drag handle, auto-pan stop, keyboard, hidden/classes/styles; `pane` autoPanOnNodeDrag | done |
+| **M3** Edges | EdgeRenderer, EdgeWrapper, built-in edge types, `BaseEdge`, `EdgeText`, markers (`createMarkerIds`), z-index/elevation, edge select / multi-select / delete, `interactionWidth`, aria-label, `onlyRenderVisibleElements`, `<EdgeLabelRenderer>` | `edges` (17); `nodes` "deleting a node and its edges" | done (`onlyRenderVisibleElements` is stored, not applied yet) |
+| **M4** Connections and selection | XYHandle drag-connect + click-connect, ConnectionLine (+ custom), `isValidConnection`, `connectionMode`, reconnect anchors, user marquee, `selectionOnDrag`, NodesSelection (+ its drag), multi-selection, touch pan vs selection | `click-connect` (6); `nodes` complete (20); `pane` complete (12) | done |
+| **M5** Plugins | `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `NodeResizer`, `EdgeToolbar`, `ViewportPortal`, Attribution | `background` (2), `node-toolbar` (2) -> **all 15 specs green** | done (Attribution not ported) |
+| **M6** Hooks, provider, hardening | full hook table (2.3), `<EmberFlowProvider>`, `<FlowContext>`, `onSelectionChange`, `onBeforeDelete`, `onError` codes, QUnit ports of the three React-only specs, firefox + webkit green in CI, perf pass on the stress example (1k nodes drag at 60fps) | all specs x 3 browsers | partly done: hook table, `onSelectionChange`, `onBeforeDelete`, `onError` for invalid and duplicate ids; open: `<EmberFlowProvider>`, `<FlowContext>`, the other `onError` codes, `onInit` / `onNodesInitialized`, QUnit ports, firefox + webkit in CI, perf pass |
+| **M7** Docs | VitePress site (section 7), examples ported, deployed | none | in progress: VitePress site with live demos |
+| **M8** Release 0.1.0 | README, publint, try scenarios (6.8 LTS, 6.12 LTS, latest, beta, alpha), release-plan, npm publish, upstream PR proposing `ember` in the README/test matrix | none | open |
 
 Order inside a milestone: store action -> private component -> generic-test route -> spec. Do not start a milestone with red specs from the previous one.
 
