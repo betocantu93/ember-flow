@@ -17,6 +17,7 @@
     "directory": "packages/ember-flow"
   },
   "license": "MIT",
+  "type": "module",
   "author": "Ember Flow contributors",
   "imports": {
     "#src/*": "./src/*"
