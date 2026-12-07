@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import { settled, waitUntil } from '@ember/test-helpers';
 import { renderComponent } from '@ember/renderer';
 import { EmberFlow, EmberFlowProvider, MiniMap, type Node } from '#src/index.ts';
-import 'ember-flow/style.css';
+import 'ember-xyflow/style.css';
 
 const nodes: Node[] = [
   { id: 'a', position: { x: 0, y: 0 }, data: { label: 'A' } },

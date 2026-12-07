@@ -19,7 +19,7 @@ import {
   type Node,
   type NodeChangeset,
   type NodeProps,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 type NoteNode = Node<{ label: string }, 'note'>;
 

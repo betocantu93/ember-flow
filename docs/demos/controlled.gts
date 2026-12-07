@@ -2,7 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { fn, hash } from '@ember/helper';
-import { applyNodeChanges, EmberFlow, type Edge, type Node, type NodeChangeset } from 'ember-flow';
+import { applyNodeChanges, EmberFlow, type Edge, type Node, type NodeChangeset } from 'ember-xyflow';
 
 const initialNodes: Node[] = [
   { id: '1', type: 'input', position: { x: 0, y: 0 }, data: { label: 'Start' } },

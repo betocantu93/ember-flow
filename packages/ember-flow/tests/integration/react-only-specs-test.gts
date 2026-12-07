@@ -20,7 +20,7 @@ import {
   type NodeProps,
 } from '#src/index.ts';
 import type { FlowStore } from '#src/store/flow-store.ts';
-import 'ember-flow/style.css';
+import 'ember-xyflow/style.css';
 
 const visible = () =>
   waitUntil(() => {

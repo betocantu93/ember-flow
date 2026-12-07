@@ -15,7 +15,7 @@ import {
   type EdgeChangeset,
   type Node,
   type NodeChangeset,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 const nodeDefaults = { sourcePosition: Position.Right, targetPosition: Position.Left };
 

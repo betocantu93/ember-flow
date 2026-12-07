@@ -11,7 +11,7 @@ import {
   type FlowStore,
   type Node,
   type NodeProps,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 type NumberData = { label: string; value: number };
 type OperatorData = { op: 'sum' | 'product' };

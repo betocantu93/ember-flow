@@ -15,7 +15,7 @@
     "lint:types": "ember-tsc --noEmit"
   },
   "dependencies": {
-    "ember-flow": "workspace:*",
+    "ember-xyflow": "workspace:*",
     "ember-modifier": "^4.3.0"
   },
   "devDependencies": {

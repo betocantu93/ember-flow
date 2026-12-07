@@ -22,7 +22,7 @@ import {
   type Node,
   type NodeChangeset,
   type NodeProps,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 const ResizableNode: TOC<{ Args: NodeProps<Node<{ label: string }>> }> = <template>
   <NodeResizer @minWidth={{60}} @minHeight={{40}} @isVisible={{@selected}} />

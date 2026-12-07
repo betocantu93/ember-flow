@@ -1,5 +1,5 @@
 {
-  "name": "ember-flow",
+  "name": "ember-xyflow",
   "version": "0.1.0",
   "description": "Ember Flow: a highly customizable Ember library for building node-based editors, workflows and diagrams. Built on @xyflow/system.",
   "keywords": [

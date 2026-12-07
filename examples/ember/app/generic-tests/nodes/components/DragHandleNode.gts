@@ -1,5 +1,5 @@
 import type { TOC } from '@ember/component/template-only';
-import type { NodeProps } from 'ember-flow';
+import type { NodeProps } from 'ember-xyflow';
 import { htmlSafe } from '@ember/template';
 
 const containerStyle = htmlSafe(

@@ -1,4 +1,4 @@
-import { MarkerType } from 'ember-flow';
+import { MarkerType } from 'ember-xyflow';
 
 export default {
   flowProps: {

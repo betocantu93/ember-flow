@@ -2,13 +2,13 @@
 
 Node-based UIs for Ember: a port of [xyflow](https://github.com/xyflow/xyflow) (React Flow / Svelte Flow / Vue Flow) built on the framework-agnostic `@xyflow/system` core.
 
-> **Status: 0.x, early.** `pnpm add ember-flow`. [Docs and live examples](https://betocantu93.github.io/ember-flow/). Feature-complete against xyflow's shared test suite: pan/zoom, dragging, selection, connections, reconnecting, edge labels and markers, sub flows, hooks, and the plugins (Background, Controls, MiniMap, Panel, NodeToolbar, EdgeToolbar, NodeResizer, ViewportPortal). Releasing: [RELEASE.md](./RELEASE.md).
+> **Status: 0.x, early.** `pnpm add ember-xyflow`. [Docs and live examples](https://betocantu93.github.io/ember-flow/). Feature-complete against xyflow's shared test suite: pan/zoom, dragging, selection, connections, reconnecting, edge labels and markers, sub flows, hooks, and the plugins (Background, Controls, MiniMap, Panel, NodeToolbar, EdgeToolbar, NodeResizer, ViewportPortal). Releasing: [RELEASE.md](./RELEASE.md).
 
 ```gts
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
-import { addEdge, Background, Controls, EmberFlow, MiniMap, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-flow';
-import 'ember-flow/style.css';
+import { addEdge, Background, Controls, EmberFlow, MiniMap, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-xyflow';
+import 'ember-xyflow/style.css';
 
 export default class MyFlow extends Component {
   @tracked nodes: Node[] = [
@@ -60,7 +60,7 @@ Performance: 60fps on xyflow's Stress example (625 nodes), like React Flow. At 1
 
 | Path | What |
 | --- | --- |
-| `packages/ember-flow` | The v2 addon (`ember-flow` on npm) |
+| `packages/ember-flow` | The v2 addon (`ember-xyflow` on npm) |
 | `examples/ember` | Vite app serving the `generic-tests` routes the specs drive |
 | `tests/playwright` | Vendored upstream specs + Ember Playwright config |
 | `docs` | VitePress docs with live Ember demos mounted via `renderComponent` |

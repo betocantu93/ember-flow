@@ -27,7 +27,7 @@ Your component receives these args (type: `NodeProps<YourNode>`):
 Type the component with `NodeProps`, or use `NodeComponent<YourNode>` for the `@nodeTypes` value:
 
 ```ts
-import type { Node, NodeProps, NodeComponent } from 'ember-flow';
+import type { Node, NodeProps, NodeComponent } from 'ember-xyflow';
 
 type ColorNode = Node<{ color: string }, 'color'>;
 
@@ -39,7 +39,7 @@ Template-only components work too:
 
 ```gts
 import type { TOC } from '@ember/component/template-only';
-import { Handle, Position, type Node, type NodeProps } from 'ember-flow';
+import { Handle, Position, type Node, type NodeProps } from 'ember-xyflow';
 
 const LabelNode: TOC<{ Args: NodeProps<Node<{ label: string }>> }> = <template>
   <Handle @type="target" @position={{Position.Top}} />
@@ -81,7 +81,7 @@ Without a callback in `data`, the node can ask the flow instead. `updateNodeData
 ```gts
 import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
-import { useEmberFlow, type Node, type NodeProps } from 'ember-flow';
+import { useEmberFlow, type Node, type NodeProps } from 'ember-xyflow';
 
 class TextNode extends Component<{ Args: NodeProps<Node<{ text: string }>> }> {
   flow = useEmberFlow(this);

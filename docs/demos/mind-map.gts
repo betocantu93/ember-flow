@@ -13,7 +13,7 @@ import {
   type FlowStore,
   type Node,
   type NodeProps,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 type IdeaNode = Node<{ label: string; root?: boolean }, 'idea'>;
 

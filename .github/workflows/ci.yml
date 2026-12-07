@@ -25,7 +25,7 @@ jobs:
       - run: pnpm sync:e2e:check
       # types come from the vendored @xyflow/system build (packages/system/dist)
       - run: pnpm build
-      - run: pnpm --filter ember-flow lint:types
+      - run: pnpm --filter ember-xyflow lint:types
       - run: pnpm --filter ember-examples lint:types
       - run: pnpm dlx publint --strict
         working-directory: packages/ember-flow
@@ -65,7 +65,7 @@ jobs:
         working-directory: packages/ember-flow
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm build
-      - run: pnpm --filter ember-flow test
+      - run: pnpm --filter ember-xyflow test
 
   e2e:
     name: xyflow e2e suite (${{ matrix.browser }})

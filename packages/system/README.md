@@ -6,7 +6,7 @@ verifies it), so the vendored Playwright specs run against the exact system code
 for. xyflow's main branch carries system fixes that are not on npm yet.
 
 Workspace-only (`private`). `pnpm-workspace.yaml` overrides `@xyflow/system` with this package for
-development and tests. The published `ember-flow` depends on `@xyflow/system` from npm.
+development and tests. The published `ember-xyflow` depends on `@xyflow/system` from npm.
 
 The relative import in `tests/playwright/e2e/reconnect-edge.spec.ts`
 (`../../../packages/system/src/utils/edges/general`) resolves here, as it does upstream.

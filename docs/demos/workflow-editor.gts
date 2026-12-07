@@ -11,7 +11,7 @@ import {
   type Connection,
   type Edge,
   type FlowStore,
-} from 'ember-flow';
+} from 'ember-xyflow';
 import { ICONS, STEP_TEMPLATES, stepNodeTypes, type StepData, type StepNode } from './lib/workflow-node.gts';
 
 const DRAG_TYPE = 'application/x-ember-flow-step';

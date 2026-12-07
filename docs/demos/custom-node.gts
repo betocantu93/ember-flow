@@ -10,7 +10,7 @@ import {
   type Node,
   type NodeChangeset,
   type NodeProps,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 type ColorNodeData = { color: string; onChange: (id: string, color: string) => void };
 type ColorNode = Node<ColorNodeData, 'color'>;

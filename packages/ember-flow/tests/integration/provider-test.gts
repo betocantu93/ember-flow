@@ -6,7 +6,7 @@ import { tracked } from '@glimmer/tracking';
 import { EmberFlow, EmberFlowProvider, useEmberFlow, useNodes, type Node, type NodeChangeset } from '#src/index.ts';
 import { on } from '@ember/modifier';
 import { hash } from '@ember/helper';
-import 'ember-flow/style.css';
+import 'ember-xyflow/style.css';
 
 const measured = () =>
   waitUntil(() => {

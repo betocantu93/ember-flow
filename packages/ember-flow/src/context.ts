@@ -15,7 +15,7 @@ const INSTALLED = Symbol.for('ember-flow.context-installed');
 
 /**
  * Installs the context runtime once. It patches Glimmer's render environment, so it must run before
- * the first render that provides context: importing `ember-flow` does it (this module calls it on
+ * the first render that provides context: importing `ember-xyflow` does it (this module calls it on
  * load). It is exported for apps that load Ember Flow lazily and want to install it up front.
  */
 export function setupEmberFlow(): void {

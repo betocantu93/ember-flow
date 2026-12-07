@@ -2,7 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
-import { Background, Controls, EmberFlow, MiniMap, Panel, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-flow';
+import { Background, Controls, EmberFlow, MiniMap, Panel, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-xyflow';
 
 /** xyflow's Stress example: an n x n grid of nodes, each row chained by edges. */
 function grid(n: number) {

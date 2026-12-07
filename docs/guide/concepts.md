@@ -32,7 +32,7 @@ Components rendered inside the flow (custom nodes and edges, plugins, anything i
 
 Custom nodes need to know which node and which flow they belong to without you passing them down. `<EmberFlow>` provides its store, and each node wrapper provides its node id, through component-tree context (`ember-provide-consume-context`, wrapped by Ember Flow so it can switch to a native Ember API when one ships). This is how `<Handle>`, `NodeToolbar`, `NodeResizer` and the [hooks](/guide/hooks) find their flow and node.
 
-The context runtime patches Glimmer once at startup. Importing `ember-flow` does it; [`setupEmberFlow()`](/guide/getting-started#install) does it explicitly.
+The context runtime patches Glimmer once at startup. Importing `ember-xyflow` does it; [`setupEmberFlow()`](/guide/getting-started#install) does it explicitly.
 
 ## Controlled vs managed
 
@@ -59,4 +59,4 @@ The canvas pans and zooms with `XYPanZoom` from `@xyflow/system` (d3-zoom undern
 
 ## Theming
 
-`ember-flow/style.css` is xyflow's default theme with class names renamed to `ember-flow__*`. It is themed through xyflow's `--xy-*` CSS variables, and its rules sit in a `@layer xyflow`, so any unlayered CSS of yours overrides them. Dark mode follows a `.dark` class on an ancestor (this site toggles one on `<html>`), or force it with `@forceColorMode="dark"`.
+`ember-xyflow/style.css` is xyflow's default theme with class names renamed to `ember-flow__*`. It is themed through xyflow's `--xy-*` CSS variables, and its rules sit in a `@layer xyflow`, so any unlayered CSS of yours overrides them. Dark mode follows a `.dark` class on an ancestor (this site toggles one on `<html>`), or force it with `@forceColorMode="dark"`.

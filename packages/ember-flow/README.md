@@ -7,7 +7,7 @@ Node-based UIs for Ember: a port of [xyflow](https://github.com/xyflow/xyflow) (
 ## Install
 
 ```sh
-pnpm add ember-flow
+pnpm add ember-xyflow
 ```
 
 A v2 addon: works in Vite/Embroider apps and in classic apps with ember-auto-import v2. Ember 6.8+.
@@ -17,8 +17,8 @@ A v2 addon: works in Vite/Embroider apps and in classic apps with ember-auto-imp
 ```gts
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
-import { addEdge, Background, Controls, EmberFlow, MiniMap, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-flow';
-import 'ember-flow/style.css';
+import { addEdge, Background, Controls, EmberFlow, MiniMap, type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-xyflow';
+import 'ember-xyflow/style.css';
 
 export default class MyFlow extends Component {
   @tracked nodes: Node[] = [

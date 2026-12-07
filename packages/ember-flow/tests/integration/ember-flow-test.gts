@@ -4,7 +4,7 @@ import { render, settled, waitUntil } from '@ember/test-helpers';
 import { hash } from '@ember/helper';
 import { tracked } from '@glimmer/tracking';
 import { EmberFlow, type Edge, type Node, type NodeChangeset } from '#src/index.ts';
-import 'ember-flow/style.css';
+import 'ember-xyflow/style.css';
 
 const nodes: Node[] = [
   { id: 'a', position: { x: 0, y: 0 }, data: { label: 'A' } },

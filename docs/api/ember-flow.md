@@ -1,7 +1,7 @@
 # `<EmberFlow>`
 
 ```gts
-import { EmberFlow } from 'ember-flow';
+import { EmberFlow } from 'ember-xyflow';
 
 <template>
   <EmberFlow @nodes={{this.nodes}} @edges={{this.edges}} @onNodesChange={{this.onNodesChange}} as |flow|>
@@ -144,7 +144,7 @@ Callbacks are args, not DOM events. Names follow React Flow. Payloads are one ob
 
 ## Other exports
 
-From `ember-flow`:
+From `ember-xyflow`:
 
 - Components: `EmberFlow`, `Handle` ([custom nodes](/guide/custom-nodes#handles)).
 - Edges: `BaseEdge`, `EdgeText`, `EdgeLabelRenderer`, and the built-in edge components `BezierEdge`, `StraightEdge`, `StepEdge`, `SmoothStepEdge`, `SimpleBezierEdge` ([custom edges](/guide/edges#custom-edges)).

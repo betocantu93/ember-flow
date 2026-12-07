@@ -14,7 +14,7 @@ import {
   type Node,
   type NodeChangeset,
   type NodeProps,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 /** Two inputs on the left, one output on the right. Input "a" accepts a single edge. */
 const MixerNode: TOC<{ Args: NodeProps<Node<{ label: string }>> }> = <template>

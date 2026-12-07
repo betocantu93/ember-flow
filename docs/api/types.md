@@ -1,6 +1,6 @@
 # Types
 
-All types are exported from `ember-flow` (`import type { Node } from 'ember-flow'`). Most build on `@xyflow/system`'s base types, so they match React Flow's.
+All types are exported from `ember-xyflow` (`import type { Node } from 'ember-xyflow'`). Most build on `@xyflow/system`'s base types, so they match React Flow's.
 
 ## Node
 

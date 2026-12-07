@@ -12,10 +12,10 @@
  * injects services would need a real owner (an `ApplicationInstance`) passed here instead.
  */
 import { renderComponent } from '@ember/renderer';
-import { setupEmberFlow } from 'ember-flow';
-import 'ember-flow/style.css';
+import { setupEmberFlow } from 'ember-xyflow';
+import 'ember-xyflow/style.css';
 
-// Importing 'ember-flow' already installs the context runtime; calling it is explicit and idempotent.
+// Importing 'ember-xyflow' already installs the context runtime; calling it is explicit and idempotent.
 setupEmberFlow();
 
 const owner = {};

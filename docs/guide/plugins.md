@@ -1,6 +1,6 @@
 # Plugins
 
-Ember Flow ships React Flow's add-on components: a background grid, zoom controls, a minimap, panels, toolbars, a node resizer and a viewport portal. Import them from `ember-flow`. Flow-level plugins go in `<EmberFlow>`'s block; `NodeResizer`, `NodeToolbar` and `EdgeToolbar` go inside a custom node or edge.
+Ember Flow ships React Flow's add-on components: a background grid, zoom controls, a minimap, panels, toolbars, a node resizer and a viewport portal. Import them from `ember-xyflow`. Flow-level plugins go in `<EmberFlow>`'s block; `NodeResizer`, `NodeToolbar` and `EdgeToolbar` go inside a custom node or edge.
 
 <EmberDemo name="plugins" height="400px" />
 

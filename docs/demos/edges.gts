@@ -15,7 +15,7 @@ import {
   type EdgeProps,
   type Node,
   type NodeChangeset,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 const buttonLook =
   'width: 20px; height: 20px; border: 1px solid #b1b1b7; border-radius: 50%; background: #fff; color: #222; font-size: 12px; line-height: 1; cursor: pointer';

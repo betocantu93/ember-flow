@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
-import { Background, EmberFlow, type Node } from 'ember-flow';
-import type { BackgroundSignature } from 'ember-flow';
+import { Background, EmberFlow, type Node } from 'ember-xyflow';
+import type { BackgroundSignature } from 'ember-xyflow';
 
 type BgProps = BackgroundSignature['Args'];
 

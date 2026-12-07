@@ -1,4 +1,4 @@
-// Ember Flow public API. Everything is imported from 'ember-flow' (plus 'ember-flow/style.css').
+// Ember Flow public API. Everything is imported from 'ember-xyflow' (plus 'ember-xyflow/style.css').
 import './context.ts';
 
 export { default as EmberFlow } from './components/ember-flow.gts';

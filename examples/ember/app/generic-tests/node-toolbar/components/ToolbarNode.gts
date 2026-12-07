@@ -1,5 +1,5 @@
 import type { TOC } from '@ember/component/template-only';
-import { Handle, NodeToolbar, Position, type Node, type NodeProps } from 'ember-flow';
+import { Handle, NodeToolbar, Position, type Node, type NodeProps } from 'ember-xyflow';
 
 type ToolbarData = {
   label: string;

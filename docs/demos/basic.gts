@@ -1,4 +1,4 @@
-import { EmberFlow, type Edge, type Node } from 'ember-flow';
+import { EmberFlow, type Edge, type Node } from 'ember-xyflow';
 
 const nodes: Node[] = [
   { id: '1', type: 'input', position: { x: 0, y: 0 }, data: { label: 'Input' } },

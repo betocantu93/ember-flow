@@ -2,8 +2,8 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { htmlSafe } from '@ember/template';
 import { modifier } from 'ember-modifier';
-import { EmberFlow, type Node } from 'ember-flow';
-import flowStyles from 'ember-flow/style.css?inline';
+import { EmberFlow, type Node } from 'ember-xyflow';
+import flowStyles from 'ember-xyflow/style.css?inline';
 
 const hostStyle = htmlSafe('height: 400px');
 

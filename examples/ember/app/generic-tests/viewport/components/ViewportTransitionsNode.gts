@@ -3,7 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { htmlSafe } from '@ember/template';
-import { useEmberFlow, type NodeProps } from 'ember-flow';
+import { useEmberFlow, type NodeProps } from 'ember-xyflow';
 
 // long enough for a test to interrupt the transition halfway
 const duration = 5000;

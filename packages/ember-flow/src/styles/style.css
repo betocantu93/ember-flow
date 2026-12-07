@@ -1,4 +1,4 @@
-/* Full default theme. Shipped as `ember-flow/style.css`. */
+/* Full default theme. Shipped as `ember-xyflow/style.css`. */
 @import '@xyflow/system/src/styles/init.css' layer(xyflow);
 @import '@xyflow/system/src/styles/style.css' layer(xyflow);
 @import '@xyflow/system/src/styles/node-resizer.css' layer(xyflow);

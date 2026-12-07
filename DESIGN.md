@@ -20,7 +20,7 @@ Primary model: `packages/vue` (`@xyflow/vue` 2.0.3). Where Vue and React disagre
 | `reconnect-edge.spec.ts` imports `../../../packages/system/src/utils/edges/general` (a path relative to the xyflow repo) | spec line 2 |
 | `playwright.shared.config.ts` starts the server with `pnpm --filter=${framework}-examples run dev --port ${port}` | file |
 | VitePress stable is 1.6.4, 2.0 still alpha (alpha.21, 2026-10-25). `renderComponent` is public in `@ember/renderer` | `npm view`, ember-source types |
-| `ember-flow` is unclaimed on npm | `npm view` 404 |
+| `ember-flow` is unclaimed on npm | `npm view` 404, but npm refused it at publish as too similar to `emberflow`; published as `ember-xyflow` |
 
 ## 1. Repo layout
 
@@ -94,15 +94,15 @@ export default defineConfig(sharedConfigWithPort({ port: 4200, framework: 'ember
 
 ## 2. Public API
 
-Package: `ember-flow`, v2 addon, strict-mode gjs/gts only. Peers: `ember-source >= 6.8` (first line with `@ember/reactive/collections`; confirm in M0, see R4), `@glimmer/component >= 2`. Dependencies: `@xyflow/system ^1.0.1`, `ember-modifier ^4.3`, `ember-provide-consume-context ^0.10`, `@embroider/addon-shim`, `decorator-transforms`. The `.try.mjs` scenarios below 6.8 are removed.
+Package: `ember-xyflow`, v2 addon, strict-mode gjs/gts only. Peers: `ember-source >= 6.8` (first line with `@ember/reactive/collections`; confirm in M0, see R4), `@glimmer/component >= 2`. Dependencies: `@xyflow/system ^1.0.1`, `ember-modifier ^4.3`, `ember-provide-consume-context ^0.10`, `@embroider/addon-shim`, `decorator-transforms`. The `.try.mjs` scenarios below 6.8 are removed.
 
-Everything is imported from `ember-flow` (components, hooks, utils, types) plus `ember-flow/style.css` and `ember-flow/base.css`. No app-tree re-exports (`addon.appReexports` is emptied): there is nothing resolvable by string.
+Everything is imported from `ember-xyflow` (components, hooks, utils, types) plus `ember-xyflow/style.css` and `ember-xyflow/base.css`. No app-tree re-exports (`addon.appReexports` is emptied): there is nothing resolvable by string.
 
 ### 2.1 `<EmberFlow>`
 
 ```gts
-import { EmberFlow, Background, Controls, MiniMap, addEdge } from 'ember-flow';
-import 'ember-flow/style.css';
+import { EmberFlow, Background, Controls, MiniMap, addEdge } from 'ember-xyflow';
+import 'ember-xyflow/style.css';
 
 <template>
   <EmberFlow
@@ -193,7 +193,7 @@ class MyNode extends Component<NodeSignature> {
 
 - Keys: `ember-flow:store` (FlowStore), `ember-flow:node-id`, `ember-flow:edge-id`, `ember-flow:node-connectable`. Provided with `@provide` getters on `EmberFlow`/`EmberFlowProvider`, `NodeWrapper`, `EdgeWrapper`.
 - Only `context.ts` imports the library (`provide`, `getContext`). First-party private components (`ZoomPane`, `Pane`, `NodeRenderer`, `NodeWrapper`, ...) do **not** use context: they receive `@store` as an arg. Context is only for the user-facing boundary (`Handle`, plugins, hooks). This keeps the blast radius of the library to one file and lets us swap in a native Ember context API when one ships.
-- Initialization: the library needs its Glimmer patch applied once. Classic/compat apps get it through the library's own app re-exported initializer. Strict-resolver apps (the blueprint default) do not, so `ember-flow` exports `setupEmberFlow()` which calls the library's `initialize()` behind a `globalThis[Symbol.for('ember-flow.context-installed')]` guard; `context.ts` asserts in dev with a one-line fix-it message if a `getContext` call finds the patch missing. Docs "Getting started" step 2 is that call in `app.ts`. See R1 for the spike and the fallback.
+- Initialization: the library needs its Glimmer patch applied once. Classic/compat apps get it through the library's own app re-exported initializer. Strict-resolver apps (the blueprint default) do not, so `ember-xyflow` exports `setupEmberFlow()` which calls the library's `initialize()` behind a `globalThis[Symbol.for('ember-flow.context-installed')]` guard; `context.ts` asserts in dev with a one-line fix-it message if a `getContext` call finds the patch missing. Docs "Getting started" step 2 is that call in `app.ts`. See R1 for the spike and the fallback.
 
 ## 3. Reactivity and store
 
@@ -294,7 +294,7 @@ Legend for "Ember behaves like": the branch Ember takes at each `FRAMEWORK === .
 | `parent-extent-autopan` (3) | `/tests/generic/nodes/parent-extent-autopan` | none | n/a | yes |
 | `props` (3) | `/examples/color-mode` (`data-testid` `colormode-select`, `force-colormode-select`) | none | n/a. Vue-style: no `data-theme` on wrapper, `@forceColorMode` adds `.dark`/`.light`, `color-scheme` from CSS | yes |
 | `reconnect-edge` (4) | none (pure function test) | none | n/a. Resolved by the `packages/system/...` shim | yes |
-| `shadow-dom` (2) | `/examples/shadow-dom` (`data-testid="last-click"`, `nodeDragThreshold: 20`) | none | n/a. Flow rendered with `in-element` into a shadow root, CSS injected from `ember-flow/style.css?inline` | yes |
+| `shadow-dom` (2) | `/examples/shadow-dom` (`data-testid="last-click"`, `nodeDragThreshold: 20`) | none | n/a. Flow rendered with `in-element` into a shadow root, CSS injected from `ember-xyflow/style.css?inline` | yes |
 | `viewport` (6) | `/tests/generic/viewport/transitions` | L60 `skip(FRAMEWORK === 'vue')`, L74 `skip(FRAMEWORK !== 'vue')` | react/svelte: shared fitView promise ("fit view twice: ended"); the Vue-only test is skipped | yes (5 run, 1 skipped) |
 
 Result: 15/15 specs run unmodified; 76 of 82 tests execute for `ember`, 6 are skipped by upstream's own conditions (4 in the three React-only files, 1 React-only selection test, 1 Vue-only fitView test).
@@ -334,7 +334,7 @@ The test page gives `#ember-testing` a fixed 800x600 size with no scale transfor
 - Sources: `packages/ember-flow/src/styles/style.css` and `base.css`, each `@import '@xyflow/system/src/styles/{init,style|base,node-resizer}.css' layer(xyflow);` plus an `@layer xyflow` block with the Ember-owned root rule (`.xy-flow { width: 100%; height: 100%; overflow: hidden; position: relative; z-index: 0 }`) and the edge-text fills (copied from `packages/vue/src/styles`).
 - Build: `postcss` with `postcss-import`, `postcss-nested`, `postcss-combine-duplicated-selectors`, `postcss-rename` (`className.replace('xy', 'ember')`), `autoprefixer`, `cssnano` in production. Script `css` runs before rollup; output `dist/style.css`, `dist/base.css`. The blueprint's `"./*.css": "./dist/*.css"` export already serves them.
 - Result: every class is `ember-flow__*` / `.ember-flow`; CSS variables remain `--xy-*`, so upstream theming docs apply unchanged.
-- Consumers: `import 'ember-flow/style.css'` (full default theme) or `import 'ember-flow/base.css'` (structural only). Components never import CSS themselves (keeps Shadow DOM and custom-theme use cases clean). A dev-mode warning fires when the stylesheet is not loaded (port of Vue's `useStylesLoadedWarning`).
+- Consumers: `import 'ember-xyflow/style.css'` (full default theme) or `import 'ember-xyflow/base.css'` (structural only). Components never import CSS themselves (keeps Shadow DOM and custom-theme use cases clean). A dev-mode warning fires when the stylesheet is not loaded (port of Vue's `useStylesLoadedWarning`).
 - `xy-theme.css` is not shipped in v0.1 (docs-site theme only upstream).
 - `lib: 'ember'` is passed to `XYPanZoom` and `XYHandle`, which build selectors such as `.${lib}-flow__handle` from it.
 
@@ -344,7 +344,7 @@ Each milestone ends with: listed specs green in chromium locally, QUnit for the 
 
 | # | Scope | Specs that go green | Status |
 |---|---|---|---|
-| **M0** Foundations | Monorepo move; `sync-xyflow-tests.mjs` + `UPSTREAM.json`; `examples/ember` app with router, harness shell and 13 configs ported as data; Playwright config; CSS pipeline producing `dist/style.css`; CI (lint, QUnit, e2e, `sync --check`). Spikes: S1 context library on 7.4.2 + strict resolver (R1); S2 `in-element` from inside `<svg>` to an HTML target (R3); S3 `ember-source` floor for `@ember/reactive/collections` (R4); S4 a gjs component importing `ember-flow` mounted by `renderComponent` inside VitePress (R11) | `reconnect-edge` (4). Also trivially: `connection-hooks`, `measurement-race`, `nodes-data-hooks` (all skipped) | done |
+| **M0** Foundations | Monorepo move; `sync-xyflow-tests.mjs` + `UPSTREAM.json`; `examples/ember` app with router, harness shell and 13 configs ported as data; Playwright config; CSS pipeline producing `dist/style.css`; CI (lint, QUnit, e2e, `sync --check`). Spikes: S1 context library on 7.4.2 + strict resolver (R1); S2 `in-element` from inside `<svg>` to an HTML target (R3); S3 `ember-source` floor for `@ember/reactive/collections` (R4); S4 a gjs component importing `ember-xyflow` mounted by `renderComponent` inside VitePress (R11) | `reconnect-edge` (4). Also trivially: `connection-hooks`, `measurement-race`, `nodes-data-hooks` (all skipped) | done |
 | **M1** Pane and viewport | `FlowStore` (state, sync modifier, key presses), `<EmberFlow>` shell, ZoomPane + `panZoom` modifier, Pane, Viewport, pane resize, viewport helpers with promise semantics, `@onMove*`, `@defaultViewport`, activation keys | `pane`: pan, scroll-zoom, minZoom, maxZoom, panOnScroll, initialViewport, activation keys (7 of 12) | done |
 | **M2** Nodes | commit layer + lookups, NodeRenderer, NodeWrapper, measurement, built-in node types, `<Handle>` (render + bounds only), `drag` modifier, click select, `selectNodesOnDrag`, auto-pan on drag, parent extent, fitView on init + queued fitView, a11y descriptions + aria-live + keyboard move, delete key, hidden/class/style, `useEmberFlow`, `useNodeId`, intersection helpers, color mode | `props`, `shadow-dom`, `intersection-origin`, `parent-extent-autopan`, `viewport`; `nodes`: selection-by-click, dragging, drag handle, auto-pan stop, keyboard, hidden/classes/styles; `pane` autoPanOnNodeDrag | done |
 | **M3** Edges | EdgeRenderer, EdgeWrapper, built-in edge types, `BaseEdge`, `EdgeText`, markers (`createMarkerIds`), z-index/elevation, edge select / multi-select / delete, `interactionWidth`, aria-label, `onlyRenderVisibleElements`, `<EdgeLabelRenderer>` | `edges` (17); `nodes` "deleting a node and its edges" | done (`onlyRenderVisibleElements` is stored, not applied yet) |
@@ -368,7 +368,7 @@ Order inside a milestone: store action -> private component -> generic-test rout
 
 | Section | Pages |
 |---|---|
-| Getting started | Installation (`pnpm add ember-flow`, `setupEmberFlow()`, CSS import), Quickstart (a 30-line flow), Migrating from React Flow (prop -> arg, hook -> function table) |
+| Getting started | Installation (`pnpm add ember-xyflow`, `setupEmberFlow()`, CSS import), Quickstart (a 30-line flow), Migrating from React Flow (prop -> arg, hook -> function table) |
 | Concepts | Nodes and edges are immutable data; controlled vs managed; the viewport; custom nodes; custom edges; handles and connections; sub-flows; theming (`--xy-*` variables, color mode); accessibility; TypeScript and Glint |
 | API reference | `<EmberFlow>` args (grouped as in reactflow.dev), components (one page each), hooks, `EmberFlowInstance`, utils re-exported from system, types |
 | Examples | Overview, custom node, custom edge, drag handle, validation, node toolbar, node resizer, sub-flows, drag and drop, save/restore, layouting (dagre), minimap, backgrounds, color mode, stress |
@@ -393,7 +393,7 @@ API tables are hand-written in v0.1; generating them from `declarations/` is pos
 
 Open questions (do not block M0-M2):
 
-1. Name: publish as unscoped `ember-flow` (free today) or ask xyflow for `@xyflow/ember`? Proposed: ship `ember-flow`, raise the scoped name with upstream at M8.
+1. Name: decided. npm refused `ember-flow` (too similar to `emberflow`), so the package is `ember-xyflow`; the brand and component stay Ember Flow / `<EmberFlow>`. `@xyflow/ember` can still be raised with upstream.
 2. Should `@onNodesUpdate` (managed-mode write-back) exist, or should managed-mode users read only through the instance? Proposed: keep it, it is the nearest thing to `v-model`.
 3. SSR/FastBoot: out of scope for 0.1 (no `ResizeObserver` path, `initialWidth/initialHeight` rendering is kept so it can be added later).
 4. Attribution/pro options: mirror upstream (`@proOptions={{hash hideAttribution=true}}`) and its licensing note in the README.

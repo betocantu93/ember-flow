@@ -5,7 +5,7 @@ Hooks let a component rendered inside a flow (a custom node, a custom edge, a pl
 ```gts
 import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
-import { Handle, Position, useEmberFlow, useNodeConnections, type Node, type NodeProps } from 'ember-flow';
+import { Handle, Position, useEmberFlow, useNodeConnections, type Node, type NodeProps } from 'ember-xyflow';
 
 class CounterNode extends Component<{ Args: NodeProps<Node<{ label: string }>> }> {
   flow = useEmberFlow(this);
@@ -61,7 +61,7 @@ Show the zoom level in the flow's block:
 
 ```gts
 import Component from '@glimmer/component';
-import { EmberFlow, useViewport, type Node } from 'ember-flow';
+import { EmberFlow, useViewport, type Node } from 'ember-xyflow';
 
 const nodes: Node[] = [{ id: '1', position: { x: 0, y: 0 }, data: { label: 'Node' } }];
 

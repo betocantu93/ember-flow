@@ -15,7 +15,7 @@ import {
   type EdgeChangeset,
   type Node,
   type NodeChangeset,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 /** Port of xyflow's Stress example: a grid of nodes chained by edges, controlled. */
 function getNodesAndEdges(xElements: number, yElements: number) {

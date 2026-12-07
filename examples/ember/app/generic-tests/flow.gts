@@ -7,7 +7,7 @@ import {
   EmberFlow,
   MiniMap,
   Panel,
-  type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-flow';
+  type Connection, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-xyflow';
 import type { FlowConfig } from './types.ts';
 
 /**

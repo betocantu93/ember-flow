@@ -15,21 +15,21 @@ Ember Flow is not on npm yet: the install steps below are for the first release.
 ## Install
 
 ```sh
-pnpm add ember-flow
+pnpm add ember-xyflow
 ```
 
 Then import the stylesheet once, for example in `app/app.ts`:
 
 ```ts
-import 'ember-flow/style.css';
+import 'ember-xyflow/style.css';
 ```
 
-`ember-flow/base.css` is the minimal alternative: only the styles the flow needs to work, no theme.
+`ember-xyflow/base.css` is the minimal alternative: only the styles the flow needs to work, no theme.
 
-Ember Flow uses component context internally (for `<Handle>` and custom nodes). Importing anything from `ember-flow` installs it, so there is no setup step. If you load Ember Flow lazily and render a flow from code that has not imported it yet, call `setupEmberFlow()` first:
+Ember Flow uses component context internally (for `<Handle>` and custom nodes). Importing anything from `ember-xyflow` installs it, so there is no setup step. If you load Ember Flow lazily and render a flow from code that has not imported it yet, call `setupEmberFlow()` first:
 
 ```ts
-import { setupEmberFlow } from 'ember-flow';
+import { setupEmberFlow } from 'ember-xyflow';
 
 setupEmberFlow(); // idempotent
 ```

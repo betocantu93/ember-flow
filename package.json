@@ -10,13 +10,13 @@
   },
   "type": "module",
   "scripts": {
-    "build": "pnpm --filter @xyflow/system build && pnpm --filter ember-flow build",
-    "dev": "concurrently \"pnpm --filter ember-flow start\" \"pnpm --filter ember-examples dev\" --names addon,examples --prefixColors auto",
+    "build": "pnpm --filter @xyflow/system build && pnpm --filter ember-xyflow build",
+    "dev": "concurrently \"pnpm --filter ember-xyflow start\" \"pnpm --filter ember-examples dev\" --names addon,examples --prefixColors auto",
     "docs:dev": "pnpm --filter docs dev",
     "docs:build": "pnpm --filter docs build",
     "docs:preview": "pnpm --filter docs preview",
-    "lint": "pnpm --filter ember-flow lint && pnpm sync:e2e:check",
-    "test": "pnpm --filter ember-flow test",
+    "lint": "pnpm --filter ember-xyflow lint && pnpm sync:e2e:check",
+    "test": "pnpm --filter ember-xyflow test",
     "test:e2e": "pnpm build && pnpm --filter playwright test:ember",
     "sync:e2e": "node scripts/sync-xyflow-tests.mjs",
     "sync:e2e:check": "node scripts/sync-xyflow-tests.mjs --check"

@@ -10,7 +10,7 @@ import {
   type EdgeChangeset,
   type Node,
   type NodeChangeset,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 const style = htmlSafe('height: 500px');
 

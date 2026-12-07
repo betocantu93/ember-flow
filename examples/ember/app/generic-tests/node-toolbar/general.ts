@@ -1,5 +1,5 @@
-import type { Node } from 'ember-flow';
-import { Position } from 'ember-flow';
+import type { Node } from 'ember-xyflow';
+import { Position } from 'ember-xyflow';
 import ToolbarNode from './components/ToolbarNode.gts';
 
 const positions = ['top', 'right', 'bottom', 'left'];

@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, settled, waitUntil } from '@ember/test-helpers';
 import type { TOC } from '@ember/component/template-only';
 import { EmberFlow, FlowContext, Handle, Position, type Edge, type Node, type NodeProps } from '#src/index.ts';
-import 'ember-flow/style.css';
+import 'ember-xyflow/style.css';
 
 module('Integration | FlowContext and onError', function (hooks) {
   setupRenderingTest(hooks);

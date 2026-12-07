@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Ember Flow
   text: Node-based UIs for Ember
-  tagline: A port of xyflow (React Flow) to Ember, built on @xyflow/system. Same concepts, same prop names, same end-to-end test suite.
+  tagline: "A port of xyflow (React Flow) to Ember, built on @xyflow/system. Same concepts, same prop names, same end-to-end test suite. pnpm add ember-xyflow"
   actions:
     - theme: brand
       text: Get started

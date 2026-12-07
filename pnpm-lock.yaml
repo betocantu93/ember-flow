@@ -20,7 +20,7 @@ importers:
 
   docs:
     dependencies:
-      ember-flow:
+      ember-xyflow:
         specifier: workspace:*
         version: link:../packages/ember-flow
     devDependencies:
@@ -72,12 +72,12 @@ importers:
 
   examples/ember:
     dependencies:
-      ember-flow:
-        specifier: workspace:*
-        version: link:../../packages/ember-flow
       ember-modifier:
         specifier: ^4.3.0
         version: 4.3.0(@babel/core@8.1.5)
+      ember-xyflow:
+        specifier: workspace:*
+        version: link:../../packages/ember-flow
     devDependencies:
       '@babel/core':
         specifier: ^8.1.3

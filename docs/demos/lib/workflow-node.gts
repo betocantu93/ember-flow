@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import type { TOC } from '@ember/component/template-only';
-import { Handle, Position, type Node, type NodeProps } from 'ember-flow';
+import { Handle, Position, type Node, type NodeProps } from 'ember-xyflow';
 
 // Icons: 24x24, stroke-based, drawn with currentColor.
 type Icon = TOC<{ Element: SVGSVGElement }>;

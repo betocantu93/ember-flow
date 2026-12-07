@@ -1,4 +1,4 @@
-/* Structural styles only, for fully custom themes. Shipped as `ember-flow/base.css`. */
+/* Structural styles only, for fully custom themes. Shipped as `ember-xyflow/base.css`. */
 @import '@xyflow/system/src/styles/init.css' layer(xyflow);
 @import '@xyflow/system/src/styles/base.css' layer(xyflow);
 @import '@xyflow/system/src/styles/node-resizer.css' layer(xyflow);

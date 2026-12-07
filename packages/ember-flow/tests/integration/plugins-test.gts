@@ -15,7 +15,7 @@ import {
 } from '#src/index.ts';
 import type { TOC } from '@ember/component/template-only';
 import type { FlowStore } from '#src/store/flow-store.ts';
-import 'ember-flow/style.css';
+import 'ember-xyflow/style.css';
 
 const measured = () =>
   waitUntil(() => [...document.querySelectorAll<HTMLElement>('.ember-flow__node')].every((n) => n.style.visibility === 'visible'));

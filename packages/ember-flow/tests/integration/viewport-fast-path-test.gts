@@ -4,7 +4,7 @@ import { render, settled, waitUntil } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import { EmberFlow, useViewport, type Node } from '#src/index.ts';
 import type { FlowStore } from '#src/store/flow-store.ts';
-import 'ember-flow/style.css';
+import 'ember-xyflow/style.css';
 
 const nodes: Node[] = [{ id: 'a', position: { x: 0, y: 0 }, data: { label: 'A' } }];
 

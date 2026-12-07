@@ -1,4 +1,4 @@
-import type { Edge, EmberFlowOptions, Node } from 'ember-flow';
+import type { Edge, EmberFlowOptions, Node } from 'ember-xyflow';
 
 /** Same shape as upstream's FlowConfig (examples/vue/src/app.d.ts). */
 export interface FlowConfig {

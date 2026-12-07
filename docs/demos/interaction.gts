@@ -8,7 +8,7 @@ import {
   type NodeChangeset,
   type NodeDragEvent,
   type NodeMouseEvent,
-} from 'ember-flow';
+} from 'ember-xyflow';
 
 export default class InteractionFlow extends Component {
   @tracked nodes: Node[] = [

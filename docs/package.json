@@ -11,7 +11,7 @@
     "preview": "vitepress preview"
   },
   "dependencies": {
-    "ember-flow": "workspace:*"
+    "ember-xyflow": "workspace:*"
   },
   "devDependencies": {
     "@babel/core": "^8.1.3",

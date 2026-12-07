@@ -72,7 +72,7 @@ A custom connection line receives `ConnectionLineComponentProps`: `@fromX`, `@fr
 
 ```gts
 import Component from '@glimmer/component';
-import type { ConnectionLineComponentProps } from 'ember-flow';
+import type { ConnectionLineComponentProps } from 'ember-xyflow';
 
 class DashedLine extends Component<{ Args: ConnectionLineComponentProps }> {
   get path() {
