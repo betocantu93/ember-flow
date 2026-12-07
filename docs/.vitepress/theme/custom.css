@@ -1,0 +1,69 @@
+.ember-demo {
+  position: relative;
+  margin: 16px 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--vp-c-bg);
+}
+
+.ember-demo__canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.ember-demo__placeholder,
+.ember-demo__error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+}
+
+.ember-demo__error {
+  color: var(--vp-c-danger-1);
+  padding: 16px;
+  white-space: pre-wrap;
+}
+
+/* VitePress styles every .vp-doc button/input; keep demo controls compact. */
+.ember-demo .demo-toolbar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ember-demo .demo-toolbar button {
+  font-size: 12px;
+  line-height: 1;
+  padding: 6px 10px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  cursor: pointer;
+}
+
+.ember-demo .demo-toolbar button:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.ember-demo .demo-log {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 5;
+  max-width: 60%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+}
