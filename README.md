@@ -46,11 +46,13 @@ Args use React Flow's prop and callback names; callbacks get one object (`@onNod
 
 xyflow's framework-agnostic Playwright specs are vendored byte-for-byte in [`tests/playwright/e2e`](./tests/playwright/e2e) (pinned in `UPSTREAM.json`) and run against Ember with `FRAMEWORK=ember`. CI fails if a vendored file is edited; parity is reached by changing Ember Flow, never the tests.
 
-| Milestone | Chromium | Firefox | WebKit |
+| Browser | Passed | Skipped upstream | Failed |
 | --- | --- | --- | --- |
-| M1 | 30 ✓ · 56 to go | 29 ✓ · 54 to go | 29 ✓ · 54 to go |
+| Chromium | 85 | 7 | 0 |
+| Firefox | 82 | 10 | 0 |
+| WebKit | 82 | 10 | 0 |
 
-92 specs per browser; the rest are skipped upstream for that browser.
+92 specs per browser. Skips are upstream's own conditions (React-only hook regressions, CDP touch input on Chromium only, Vue-specific `fitView` promise behavior). CI runs all three browsers on every push and blocks on failures.
 
 ## Layout
 

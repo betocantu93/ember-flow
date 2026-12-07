@@ -69,9 +69,7 @@ jobs:
     name: xyflow e2e suite (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Informational until parity (DESIGN.md M6): failing upstream specs are the
-    # roadmap, not regressions. Drop continue-on-error and --retries=0 then.
-    continue-on-error: true
+    # Blocking since parity (DESIGN.md M6): every vendored spec passes on all three browsers.
     strategy:
       fail-fast: false
       matrix:
@@ -86,7 +84,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm --filter playwright exec playwright install --with-deps ${{ matrix.browser }}
-      - run: pnpm --filter playwright exec playwright test -c playwright.ember.config.ts --project=${{ matrix.browser }} --retries=0
+      - run: pnpm --filter playwright exec playwright test -c playwright.ember.config.ts --project=${{ matrix.browser }}
         env:
           FRAMEWORK: ember
           CI: true
