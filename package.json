@@ -4,6 +4,10 @@
   "private": true,
   "description": "Ember Flow: an Ember port of xyflow, built on @xyflow/system",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/betocantu93/ember-flow.git"
+  },
   "type": "module",
   "scripts": {
     "build": "pnpm --filter @xyflow/system build && pnpm --filter ember-flow build",

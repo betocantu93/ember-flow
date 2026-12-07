@@ -19,7 +19,12 @@ is published; every other workspace package is private (including `packages/syst
 - npm: create the `ember-flow` package and configure
   [trusted publishing](https://docs.npmjs.com/trusted-publishers) for this repository and the
   `publish.yml` workflow (no npm token needed).
-- GitHub: in Settings → Actions → General, allow GitHub Actions to create pull requests.
+- GitHub: in Settings → Actions → General → Workflow permissions, check **Allow GitHub Actions to
+  create and approve pull requests**. Without it Plan Release fails at "Create Prepare Release PR".
+- Baseline tag: release-plan's changelog starts from the last git tag, so the repo needs one before
+  the first release. `v0.0.0` marks the start; release-plan creates the tags after that.
+- The root `package.json` needs `repository`: release-plan reads the repo from it, not from the
+  published package.
 - GitHub Pages (docs): Settings → Pages → Source: GitHub Actions.
 
 ## Before the first release
