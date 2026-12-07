@@ -214,7 +214,7 @@ export default class Pane extends Component<Signature> {
     this.#autoPanStarted = false;
 
     // origin in flow coordinates, so it stays anchored to the canvas while auto-panning
-    const flowStart = pointToRendererPoint({ x, y }, store.transform);
+    const flowStart = pointToRendererPoint({ x, y }, store.liveTransform);
     store.userSelectionRect = { width: 0, height: 0, startX: flowStart.x, startY: flowStart.y, x, y };
 
     // the box started over a node or edge: keep that element from also starting a drag
@@ -230,7 +230,7 @@ export default class Pane extends Component<Signature> {
     if (!rect) return;
 
     const { startX = 0, startY = 0 } = rect;
-    const screenStart = rendererPointToPoint({ x: startX, y: startY }, store.transform);
+    const screenStart = rendererPointToPoint({ x: startX, y: startY }, store.liveTransform);
     const nextRect = {
       startX,
       startY,
@@ -246,7 +246,7 @@ export default class Pane extends Component<Signature> {
       getNodesInside(
         store.systemNodeLookup,
         nextRect,
-        store.transform,
+        store.liveTransform,
         store.selectionMode === SelectionMode.Partial,
         true,
       ).map((node) => node.id),
@@ -311,7 +311,7 @@ export default class Pane extends Component<Signature> {
     this.#lastPointerPosition = { x: mouseX, y: mouseY };
 
     if (!this.#selectionInProgress) {
-      const screenStart = rendererPointToPoint({ x: rect.startX, y: rect.startY }, store.transform);
+      const screenStart = rendererPointToPoint({ x: rect.startX, y: rect.startY }, store.liveTransform);
       const requiredDistance = this.selectionKeyPressed ? 0 : store.paneDragThreshold;
       const distance = Math.hypot(mouseX - screenStart.x, mouseY - screenStart.y);
       if (distance <= requiredDistance) return;

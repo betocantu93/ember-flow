@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
-import { getEdgeToolbarTransform } from '@xyflow/system';
+import { getEdgeToolbarTransform, type Transform } from '@xyflow/system';
+import liveTransform from '../modifiers/live-transform.ts';
 import { consumeStore } from '../context.ts';
 import EdgeLabelRenderer from '../edges/edge-label-renderer.gts';
 import { styleString } from '../utils/style.ts';
@@ -31,16 +32,25 @@ export default class EdgeToolbar extends Component<EdgeToolbarSignature> {
     return typeof this.args.isVisible === 'boolean' ? this.args.isVisible : Boolean(this.edge?.selected);
   }
 
+  transformFor(transform: Transform) {
+    return getEdgeToolbarTransform(
+      this.args.x,
+      this.args.y,
+      transform[2],
+      this.args.alignX ?? 'center',
+      this.args.alignY ?? 'center',
+    );
+  }
+
+  /** The fast path (see `live-transform`). */
+  applyTransform = (element: Element, transform: Transform) => {
+    (element as HTMLElement).style.transform = this.transformFor(transform);
+  };
+
   get style() {
     return styleString({
       position: 'absolute',
-      transform: getEdgeToolbarTransform(
-        this.args.x,
-        this.args.y,
-        this.store.transform[2],
-        this.args.alignX ?? 'center',
-        this.args.alignY ?? 'center',
-      ),
+      transform: this.transformFor(this.store.transform),
       zIndex: (this.edge?.zIndex ?? 0) + 1,
       pointerEvents: 'all',
       transformOrigin: '0 0',
@@ -50,7 +60,13 @@ export default class EdgeToolbar extends Component<EdgeToolbarSignature> {
   <template>
     {{#if this.isActive}}
       <EdgeLabelRenderer>
-        <div class="ember-flow__edge-toolbar" data-id={{if this.edge this.edge.id ""}} style={{this.style}} ...attributes>
+        <div
+          class="ember-flow__edge-toolbar"
+          data-id={{if this.edge this.edge.id ""}}
+          style={{this.style}}
+          ...attributes
+          {{liveTransform this.store this.applyTransform}}
+        >
           {{yield}}
         </div>
       </EdgeLabelRenderer>

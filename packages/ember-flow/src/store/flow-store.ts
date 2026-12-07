@@ -205,7 +205,71 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   #connectionRevCounter = 0;
 
   // ---- viewport -------------------------------------------------------------------------------
+  /**
+   * The rendered transform. During a pan or zoom gesture it is written once, when the gesture
+   * ends (see `liveTransform`); read `liveTransform` in event handlers and helpers.
+   */
   @tracked transform: Transform = [0, 0, 1];
+
+  // ---- the pan / zoom fast path ---------------------------------------------------------------
+  // Any tracked write makes Glimmer revalidate every rendered binding, and with a thousand nodes
+  // that walk costs more than a frame. A gesture only moves the viewport layer and a few overlays,
+  // so while one runs the transform is kept here, untracked, and those overlays are updated
+  // directly by the `live-transform` modifier. `transform` is committed when the gesture ends.
+  #liveTransform: Transform | null = null;
+  #liveListeners = new Set<(transform: Transform) => void>();
+  #gestureActive = false;
+  /** `useViewport` boxes alive: they read the tracked transform, so they need it every frame. */
+  trackedViewportReaders = 0;
+
+  /** The transform as it is right now, also mid-gesture. Not tracked: for handlers and helpers. */
+  get liveTransform(): Transform {
+    const committed = this.transform;
+    return this.#liveTransform ?? committed;
+  }
+
+  /** Call `listener` with each transform of a gesture (the fast path). Returns an unsubscribe. */
+  onLiveTransform(listener: (transform: Transform) => void): () => void {
+    this.#liveListeners.add(listener);
+    return () => this.#liveListeners.delete(listener);
+  }
+
+  /** XYPanZoom started a gesture (wheel, drag, pinch, or an animated viewport change). */
+  beginViewportGesture() {
+    this.#gestureActive = true;
+  }
+
+  #commitTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** XYPanZoom moved the viewport. */
+  setTransform(transform: Transform) {
+    if (this.#gestureActive && !this.onlyRenderVisibleElements && this.trackedViewportReaders === 0) {
+      this.#liveTransform = transform;
+      for (const listener of this.#liveListeners) listener(transform);
+      // should the end of the gesture never arrive, commit once the viewport rests
+      clearTimeout(this.#commitTimer);
+      this.#commitTimer = setTimeout(() => this.#commitTransform(), 200);
+    } else {
+      this.#liveTransform = null;
+      this.transform = transform;
+    }
+  }
+
+  /** XYPanZoom ended the gesture: commit the transform for rendering. */
+  endViewportGesture() {
+    this.#gestureActive = false;
+    this.#commitTransform();
+  }
+
+  #commitTransform() {
+    clearTimeout(this.#commitTimer);
+    const live = this.#liveTransform;
+    if (live) {
+      this.#liveTransform = null;
+      this.transform = live;
+    }
+  }
+
   /** Untracked: the transform XYPanZoom starts from. */
   initialTransform: Transform = [0, 0, 1];
   @tracked width = 0;
@@ -438,6 +502,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     if (next.viewport && next.viewport !== prev.viewport && Object.keys(prev).length) {
       // a sync transform skips onTransformChange: the owner of the viewport sets the store's copy
       const { x, y, zoom } = next.viewport;
+      this.#liveTransform = null;
       this.transform = [x, y, zoom];
       this.panZoom?.syncViewport(next.viewport);
     }
@@ -945,7 +1010,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
       handleDomNode,
       panBy: this.panBy,
       isValidConnection: this.#isValidConnection(params.isValidConnection),
-      getTransform: () => this.transform,
+      getTransform: () => this.liveTransform,
       getFromHandle: () => (this.connection.inProgress ? this.connection.fromHandle : null),
       updateConnection: this.updateConnection as never,
       cancelConnection: this.cancelConnection,
@@ -1040,7 +1105,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     panBySystem({
       delta,
       panZoom: this.panZoom,
-      transform: this.transform,
+      transform: this.liveTransform,
       translateExtent: this.translateExtent,
       width: this.width,
       height: this.height,
@@ -1054,15 +1119,18 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   zoomTo = async (zoomLevel: number, options?: ViewportHelperFunctionOptions) =>
     this.panZoom ? this.panZoom.scaleTo(zoomLevel, options) : false;
 
-  getZoom = () => this.transform[2];
+  getZoom = () => this.liveTransform[2];
 
   setViewport = async (viewport: Partial<Viewport>, options?: ViewportHelperFunctionOptions) => {
     if (!this.panZoom) return false;
-    const [x, y, zoom] = this.transform;
+    const [x, y, zoom] = this.liveTransform;
     return this.panZoom.setViewport({ x: viewport.x ?? x, y: viewport.y ?? y, zoom: viewport.zoom ?? zoom }, options);
   };
 
-  getViewport = (): Viewport => this.viewport;
+  getViewport = (): Viewport => {
+    const [x, y, zoom] = this.liveTransform;
+    return { x, y, zoom };
+  };
 
   setCenter = async (x: number, y: number, options?: ViewportHelperFunctionOptions & { zoom?: number }) => {
     if (!this.panZoom) return false;
@@ -1164,7 +1232,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     const { x: domX, y: domY } = this.domNode.getBoundingClientRect();
     return pointToRendererPoint(
       { x: position.x - domX, y: position.y - domY },
-      this.transform,
+      this.liveTransform,
       options.snapToGrid ?? this.snapToGrid,
       this.snapGrid,
     );
@@ -1173,7 +1241,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   flowToScreenPosition = (position: XYPosition): XYPosition => {
     if (!this.domNode) return position;
     const { x: domX, y: domY } = this.domNode.getBoundingClientRect();
-    const rendererPosition = rendererPointToPoint(position, this.transform);
+    const rendererPosition = rendererPointToPoint(position, this.liveTransform);
     return { x: rendererPosition.x + domX, y: rendererPosition.y + domY };
   };
 
@@ -1487,6 +1555,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   }
 
   destroy() {
+    clearTimeout(this.#commitTimer);
     this.panZoom?.destroy();
     for (const tracker of Object.values(this.keys)) tracker.destroy();
   }

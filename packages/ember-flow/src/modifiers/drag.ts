@@ -114,7 +114,7 @@ export default class DragModifier extends Modifier<Signature> {
         nodeOrigin: store.nodeOrigin,
         multiSelectionActive: store.multiSelectionActive,
         domNode: store.domNode,
-        transform: store.transform,
+        transform: store.liveTransform,
         autoPanOnNodeDrag: store.autoPanOnNodeDrag,
         nodesDraggable: store.nodesDraggable,
         selectNodesOnDrag: store.selectNodesOnDrag,

@@ -2,7 +2,9 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { modifier } from 'ember-modifier';
+import type { Transform } from '@xyflow/system';
 import Drag, { type DragEventArgs } from '../modifiers/drag.ts';
+import liveTransform from '../modifiers/live-transform.ts';
 import type { FlowStore } from '../store/flow-store.ts';
 import { arrowKeyDiffs } from '../utils/a11y.ts';
 import { classNames, styleString } from '../utils/style.ts';
@@ -10,6 +12,11 @@ import { classNames, styleString } from '../utils/style.ts';
 interface Signature {
   Args: { store: FlowStore };
 }
+
+const outerTransform = ([x, y, zoom]: Transform) => `translate(${x}px,${y}px) scale(${zoom})`;
+const applyTransform = (element: Element, transform: Transform) => {
+  (element as HTMLElement).style.transform = outerTransform(transform);
+};
 
 const focusOnInsert = modifier((element: HTMLElement, [enabled]: [boolean]) => {
   if (enabled) element.focus({ preventScroll: true });
@@ -36,8 +43,7 @@ export default class NodesSelection extends Component<Signature> {
   }
 
   get outerStyle() {
-    const [x, y, zoom] = this.args.store.transform;
-    return styleString({ transform: `translate(${x}px,${y}px) scale(${zoom})` });
+    return styleString({ transform: outerTransform(this.args.store.transform) });
   }
 
   get innerStyle() {
@@ -80,7 +86,7 @@ export default class NodesSelection extends Component<Signature> {
 
   <template>
     {{#if this.visible}}
-      <div class={{this.outerClass}} style={{this.outerStyle}}>
+      <div class={{this.outerClass}} style={{this.outerStyle}} {{liveTransform @store applyTransform}}>
         <div
           class="ember-flow__nodesselection-rect {{if this.dragging 'dragging'}}"
           style={{this.innerStyle}}

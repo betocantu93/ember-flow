@@ -90,6 +90,10 @@ export function useEdges<EdgeType extends Edge = Edge>(context: object): Box<Edg
 
 export function useViewport(context: object): Box<Viewport> {
   const store = useEmberFlow(context);
+  // a tracked reader of the viewport: while one exists, pan and zoom gestures render every frame
+  // instead of taking the fast path (see FlowStore#setTransform)
+  store.trackedViewportReaders++;
+  registerDestructor(context, () => store.trackedViewportReaders--);
   return new GetterBox(() => store.viewport);
 }
 

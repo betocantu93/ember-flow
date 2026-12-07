@@ -92,10 +92,18 @@ Headless Chromium in a CI-class container, frames per second:
 | --- | --- | --- | --- |
 | Ember Flow, 625 nodes + 624 edges | 60 | 60 | 60 |
 | React Flow, 625 nodes | 60 | 60 | 60 |
-| Ember Flow, 1024 nodes + 1023 edges | 33 | 28 | 38 |
+| Ember Flow, 1024 nodes + 1023 edges | 30–38 | 57–59 | 56–60 |
 | React Flow, 1024 nodes | 60 | 60 | 59 |
 
-Past roughly a thousand rendered elements Ember Flow is slower than React Flow. Glimmer revalidates every rendered binding after any change (about 80 tags per node or edge), while React re-renders only the components whose selectors changed. Rendering fewer elements is the lever today: `@onlyRenderVisibleElements` when the graph is larger than the screen, and lean custom nodes.
+Glimmer revalidates every rendered binding after any tracked change (about 80 tags per node or edge), while React re-renders only the components whose selectors changed. So past roughly a thousand rendered elements, any tracked write per frame costs Ember Flow more than it costs React Flow.
+
+**Pan and zoom avoid that write.** During a user's pan or zoom gesture the new transform goes straight to the elements that draw it: the viewport, Background, MiniMap, NodeToolbar, EdgeToolbar, NodeResizer and the selection box. The tracked `transform` (and so `flow.viewport` in templates) is written once, at the end of the gesture. Everything you call from JavaScript (`getViewport`, `screenToFlowPosition`, `getZoom`, ...) sees the live value, and `onMove` / `onViewportChange` still fire every frame. The fast path turns itself off, and every frame renders as before, when:
+
+- a component holds `useViewport(this)`, so it renders the live viewport;
+- `@onlyRenderVisibleElements` is set, because what is visible changes with the viewport;
+- the change is programmatic (`setViewport`, `fitView`, a controlled `@viewport`, ...).
+
+**Dragging is still slower at 1k nodes**, because each frame moves tracked node positions. Rendering fewer elements is the lever there: `@onlyRenderVisibleElements` when the graph is larger than the screen, and lean custom nodes.
 
 ## Testing your own flows
 

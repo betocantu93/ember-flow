@@ -224,14 +224,14 @@ export default class NodeWrapper extends Component<Signature> {
       getNodesInside(
         new Map([[node.id, node]]),
         { x: 0, y: 0, width: store.width, height: store.height },
-        store.transform,
+        store.liveTransform,
         true,
       ).length > 0;
     if (!withinViewport) {
       void store.setCenter(
         node.internals.positionAbsolute.x + (node.measured.width ?? 0) / 2,
         node.internals.positionAbsolute.y + (node.measured.height ?? 0) / 2,
-        { zoom: store.transform[2] },
+        { zoom: store.liveTransform[2] },
       );
     }
   };

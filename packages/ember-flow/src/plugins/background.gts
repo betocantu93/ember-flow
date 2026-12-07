@@ -1,6 +1,8 @@
 import Component from '@glimmer/component';
 import { consumeStore } from '../context.ts';
 import { classNames, styleString } from '../utils/style.ts';
+import type { Transform } from '@xyflow/system';
+import liveTransform from '../modifiers/live-transform.ts';
 
 export type BackgroundVariant = 'dots' | 'lines' | 'cross';
 
@@ -45,9 +47,12 @@ export default class Background extends Component<BackgroundSignature> {
   }
 
   get pattern() {
+    return this.patternFor(this.store.transform);
+  }
+
+  patternFor([vx, vy, zoom]: Transform) {
     const { gap = 20, offset = 0, size } = this.args;
     const variant = this.variant;
-    const [vx, vy, zoom] = this.store.transform;
     const patternSize = size || defaultSize[variant];
     const [gapX, gapY] = Array.isArray(gap) ? gap : [gap, gap];
     const scaledGap: [number, number] = [gapX * zoom || 1, gapY * zoom || 1];
@@ -65,6 +70,26 @@ export default class Background extends Component<BackgroundSignature> {
       linePath: `M${dimensions[0] / 2} 0 V${dimensions[1]} M0 ${dimensions[1] / 2} H${dimensions[0]}`,
     };
   }
+
+  /** The fast path (see `live-transform`): the same attributes the template binds, set directly. */
+  applyTransform = (svg: Element, transform: Transform) => {
+    const pattern = svg.querySelector('pattern');
+    if (!pattern) return;
+    const p = this.patternFor(transform);
+    pattern.setAttribute('x', String(p.x));
+    pattern.setAttribute('y', String(p.y));
+    pattern.setAttribute('width', String(p.width));
+    pattern.setAttribute('height', String(p.height));
+    pattern.setAttribute('patternTransform', p.transform);
+    const shape = pattern.firstElementChild;
+    if (shape?.tagName === 'circle') {
+      shape.setAttribute('cx', String(p.radius));
+      shape.setAttribute('cy', String(p.radius));
+      shape.setAttribute('r', String(p.radius));
+    } else if (shape) {
+      shape.setAttribute('d', p.linePath);
+    }
+  };
 
   get style() {
     return styleString({
@@ -86,7 +111,12 @@ export default class Background extends Component<BackgroundSignature> {
   }
 
   <template>
-    <svg class="ember-flow__background ember-flow__container" style={{this.style}} ...attributes>
+    <svg
+      class="ember-flow__background ember-flow__container"
+      style={{this.style}}
+      ...attributes
+      {{liveTransform this.store this.applyTransform}}
+    >
       <pattern
         id={{this.patternId}}
         x={{this.pattern.x}}

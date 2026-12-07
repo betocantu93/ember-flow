@@ -54,7 +54,7 @@ xyflow's framework-agnostic Playwright specs are vendored byte-for-byte in [`tes
 
 92 specs per browser. Skips are upstream's own conditions (React-only hook regressions, CDP touch input on Chromium only, Vue-specific `fitView` promise behavior); the three React-only specs are ported to QUnit. CI runs all three browsers on every push and blocks on failures.
 
-Performance: 60fps on xyflow's Stress example (625 nodes), like React Flow; about half that at 1,000 nodes, where React Flow stays at 60. Numbers and the reason in [the testing guide](./docs/guide/testing.md#performance).
+Performance: 60fps on xyflow's Stress example (625 nodes), like React Flow. At 1,000 nodes, pan and zoom stay near 60fps; dragging runs at 30–38fps, where React Flow stays at 60. Numbers and the reason in [the testing guide](./docs/guide/testing.md#performance).
 
 ## Layout
 

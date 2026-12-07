@@ -17,7 +17,9 @@ import {
   type ResizeParams,
   type ResizeParamsWithDirection,
   type ShouldResize,
+  type Transform,
 } from '@xyflow/system';
+import liveTransform from '../modifiers/live-transform.ts';
 import { consumeNodeId, consumeStore } from '../context.ts';
 import type { Node, Styles } from '../types.ts';
 import { classNames, styleString } from '../utils/style.ts';
@@ -78,16 +80,24 @@ export default class NodeResizeControl extends Component<NodeResizeControlSignat
   }
 
   get style() {
-    const { color, autoScale = true } = this.args;
+    const { color } = this.args;
     const colorProp = this.variant === ResizeControlVariant.Line ? 'borderColor' : 'backgroundColor';
     return styleString(this.args.style, {
       [colorProp]: color,
-      scale:
-        this.variant === ResizeControlVariant.Handle && autoScale
-          ? `${Math.max(1 / this.store.transform[2], 1)}`
-          : undefined,
+      scale: this.scaleFor(this.store.transform),
     });
   }
+
+  scaleFor(transform: Transform) {
+    const { autoScale = true } = this.args;
+    return this.variant === ResizeControlVariant.Handle && autoScale ? `${Math.max(1 / transform[2], 1)}` : undefined;
+  }
+
+  /** The fast path (see `live-transform`). */
+  applyTransform = (element: Element, transform: Transform) => {
+    const scale = this.scaleFor(transform);
+    if (scale) (element as HTMLElement).style.scale = scale;
+  };
 
   #emit(changes: NodeChange[]) {
     if (!changes.length) return;
@@ -103,7 +113,7 @@ export default class NodeResizeControl extends Component<NodeResizeControlSignat
       nodeId,
       getStoreItems: () => ({
         nodeLookup: store.systemNodeLookup,
-        transform: store.transform,
+        transform: store.liveTransform,
         snapGrid: store.snapGrid,
         snapToGrid: store.snapToGrid,
         nodeOrigin: store.nodeOrigin,
@@ -188,7 +198,13 @@ export default class NodeResizeControl extends Component<NodeResizeControlSignat
   });
 
   <template>
-    <div class={{this.className}} style={{this.style}} {{this.resizer this.nodeId this.controlPosition}} ...attributes>
+    <div
+      class={{this.className}}
+      style={{this.style}}
+      {{this.resizer this.nodeId this.controlPosition}}
+      {{liveTransform this.store this.applyTransform}}
+      ...attributes
+    >
       {{yield}}
     </div>
   </template>

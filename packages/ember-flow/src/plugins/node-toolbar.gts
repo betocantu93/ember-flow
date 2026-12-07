@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
-import { getNodeToolbarTransform, Position } from '@xyflow/system';
+import { getNodeToolbarTransform, Position, type Transform } from '@xyflow/system';
+import liveTransform from '../modifiers/live-transform.ts';
 import { consumeNodeId, consumeStore } from '../context.ts';
 import type { InternalNode } from '../types.ts';
 import { styleString } from '../utils/style.ts';
@@ -48,22 +49,28 @@ export default class NodeToolbar extends Component<NodeToolbarSignature> {
     return this.store.domNode?.querySelector('.ember-flow__renderer') ?? null;
   }
 
+  transformFor([x, y, zoom]: Transform) {
+    return getNodeToolbarTransform(
+      this.store.getNodesBounds(this.nodes),
+      { x, y, zoom },
+      this.args.position ?? Position.Top,
+      this.args.offset ?? 10,
+      this.args.align ?? 'center',
+    );
+  }
+
   get style() {
-    const nodes = this.nodes;
-    const rect = this.store.getNodesBounds(nodes);
-    const [x, y, zoom] = this.store.transform;
     return styleString({
       position: 'absolute',
-      transform: getNodeToolbarTransform(
-        rect,
-        { x, y, zoom },
-        this.args.position ?? Position.Top,
-        this.args.offset ?? 10,
-        this.args.align ?? 'center',
-      ),
-      zIndex: Math.max(...nodes.map((node) => (node.internals.z || 1) + 1)),
+      transform: this.transformFor(this.store.transform),
+      zIndex: Math.max(...this.nodes.map((node) => (node.internals.z || 1) + 1)),
     });
   }
+
+  /** The fast path (see `live-transform`). */
+  applyTransform = (element: Element, transform: Transform) => {
+    (element as HTMLElement).style.transform = this.transformFor(transform);
+  };
 
   get dataId() {
     return this.nodes.map((node) => node.id).join(' ');
@@ -74,7 +81,13 @@ export default class NodeToolbar extends Component<NodeToolbarSignature> {
       {{#if this.isActive}}
         {{#if this.nodes.length}}
           {{#in-element this.target insertBefore=null}}
-            <div class="ember-flow__node-toolbar" data-id={{this.dataId}} style={{this.style}} ...attributes>
+            <div
+              class="ember-flow__node-toolbar"
+              data-id={{this.dataId}}
+              style={{this.style}}
+              ...attributes
+              {{liveTransform this.store this.applyTransform}}
+            >
               {{yield}}
             </div>
           {{/in-element}}

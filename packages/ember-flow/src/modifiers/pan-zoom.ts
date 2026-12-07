@@ -45,7 +45,7 @@ export default class PanZoomModifier extends Modifier<Signature> {
       paneDragThreshold: store.paneDragThreshold,
       onPaneContextMenu: (event) => store.emit('onPaneContextMenu', event),
       onTransformChange: (transform) => {
-        store.transform = transform;
+        store.setTransform(transform);
         const viewport = { x: transform[0], y: transform[1], zoom: transform[2] };
         store.emit('onViewportChange', viewport);
         store.notifyViewport('change', viewport);
@@ -67,6 +67,7 @@ export default class PanZoomModifier extends Modifier<Signature> {
         store.paneDragging = dragging;
       },
       onPanZoomStart: (event, viewport) => {
+        store.beginViewportGesture();
         if (event) store.userMovedViewport = true;
         store.emit('onMoveStart', { event, viewport });
         store.emit('onViewportChangeStart', viewport);
@@ -76,6 +77,7 @@ export default class PanZoomModifier extends Modifier<Signature> {
         store.emit('onMove', { event, viewport });
       },
       onPanZoomEnd: (event, viewport) => {
+        store.endViewportGesture();
         store.emit('onMoveEnd', { event, viewport });
         store.emit('onViewportChangeEnd', viewport);
         store.notifyViewport('end', viewport);

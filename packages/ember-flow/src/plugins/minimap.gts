@@ -13,6 +13,7 @@ import {
   type PanelPosition,
   type PanZoomInstance,
   type Rect,
+  type Transform,
   type XYMinimapInstance,
   type XYPosition,
 } from '@xyflow/system';
@@ -20,6 +21,7 @@ import { consumeStore } from '../context.ts';
 import type { Edge, InternalNode, Node } from '../types.ts';
 import { classNames, styleString } from '../utils/style.ts';
 import { trackedValues } from '../utils/tracked.ts';
+import liveTransform from '../modifiers/live-transform.ts';
 import Panel from './panel.gts';
 
 export type MiniMapNodeFunc = (node: InternalNode) => string | undefined;
@@ -161,49 +163,59 @@ export default class MiniMap extends Component<MiniMapSignature> {
     return this.store.getNodesBounds(this.store.nodes.filter((node) => !node.hidden));
   }
 
-  get viewBB(): Rect {
-    const [x, y, zoom] = this.store.transform;
-    return { x: -x / zoom, y: -y / zoom, width: this.store.width / zoom, height: this.store.height / zoom };
-  }
-
-  get boundingRect(): Rect {
-    return this.store.nodes.length ? getBoundsOfRects(this.nodesBounds, this.viewBB) : this.viewBB;
-  }
-
-  get viewScale() {
-    const rect = this.boundingRect;
-    return Math.max(rect.width / this.elementWidth, rect.height / this.elementHeight);
-  }
-
-  get viewBox() {
-    const rect = this.boundingRect;
-    const scale = this.viewScale;
-    const viewWidth = scale * this.elementWidth;
-    const viewHeight = scale * this.elementHeight;
-    const offset = (this.args.offsetScale ?? 5) * scale;
-    return {
+  /** Everything that follows from the viewport: the view box, the mask, the scale. */
+  geometryFor([x, y, zoom]: Transform) {
+    const viewBB: Rect = { x: -x / zoom, y: -y / zoom, width: this.store.width / zoom, height: this.store.height / zoom };
+    const boundingRect = this.store.nodes.length ? getBoundsOfRects(this.nodesBounds, viewBB) : viewBB;
+    const viewScale = Math.max(boundingRect.width / this.elementWidth, boundingRect.height / this.elementHeight);
+    const viewWidth = viewScale * this.elementWidth;
+    const viewHeight = viewScale * this.elementHeight;
+    const offset = (this.args.offsetScale ?? 5) * viewScale;
+    const v = {
       offset,
-      x: rect.x - (viewWidth - rect.width) / 2 - offset,
-      y: rect.y - (viewHeight - rect.height) / 2 - offset,
+      x: boundingRect.x - (viewWidth - boundingRect.width) / 2 - offset,
+      y: boundingRect.y - (viewHeight - boundingRect.height) / 2 - offset,
       width: viewWidth + offset * 2,
       height: viewHeight + offset * 2,
     };
+    const bb = viewBB;
+    const r = this.args.maskBorderRadius ?? 0;
+    const maskPath =
+      !isNumeric(v.x) || !isNumeric(v.y)
+        ? ''
+        : `M${v.x - v.offset},${v.y - v.offset}h${v.width + v.offset * 2}v${v.height + v.offset * 2}h${-v.width - v.offset * 2}z
+      M${bb.x + r},${bb.y}h${bb.width - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${bb.height - 2 * r}a${r},${r} 0 0 1 -${r},${r}
+      h${-(bb.width - 2 * r)}a${r},${r} 0 0 1 -${r},-${r}v${-(bb.height - 2 * r)}a${r},${r} 0 0 1 ${r},-${r}z`;
+    return { viewScale, viewBoxAttr: [v.x, v.y, v.width, v.height].join(' '), maskPath };
+  }
+
+  @cached
+  get geometry() {
+    return this.geometryFor(this.store.transform);
+  }
+
+  get viewScale() {
+    return this.geometry.viewScale;
   }
 
   get viewBoxAttr() {
-    const v = this.viewBox;
-    return [v.x, v.y, v.width, v.height].join(' ');
+    return this.geometry.viewBoxAttr;
   }
 
   get maskPath() {
-    const v = this.viewBox;
-    const bb = this.viewBB;
-    const r = this.args.maskBorderRadius ?? 0;
-    if (!isNumeric(v.x) || !isNumeric(v.y)) return '';
-    return `M${v.x - v.offset},${v.y - v.offset}h${v.width + v.offset * 2}v${v.height + v.offset * 2}h${-v.width - v.offset * 2}z
-      M${bb.x + r},${bb.y}h${bb.width - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${bb.height - 2 * r}a${r},${r} 0 0 1 -${r},${r}
-      h${-(bb.width - 2 * r)}a${r},${r} 0 0 1 -${r},-${r}v${-(bb.height - 2 * r)}a${r},${r} 0 0 1 ${r},-${r}z`;
+    return this.geometry.maskPath;
   }
+
+  /** The fast path (see `live-transform`): view box, mask and mask stroke width, set directly. */
+  applyTransform = (svg: Element, transform: Transform) => {
+    const g = this.geometryFor(transform);
+    svg.setAttribute('viewBox', g.viewBoxAttr);
+    svg.querySelector('.ember-flow__minimap-mask')?.setAttribute('d', g.maskPath);
+    const { maskStrokeWidth } = this.args;
+    if (typeof maskStrokeWidth === 'number') {
+      svg.parentElement?.style.setProperty('--xy-minimap-mask-stroke-width-props', `${maskStrokeWidth * g.viewScale}`);
+    }
+  };
 
   get style() {
     const { args } = this;
@@ -231,8 +243,8 @@ export default class MiniMap extends Component<MiniMapSignature> {
     const instance = XYMinimap({
       domNode: svg,
       panZoom,
-      getTransform: () => this.store.transform,
-      getViewScale: () => this.viewScale,
+      getTransform: () => this.store.liveTransform,
+      getViewScale: () => this.geometryFor(this.store.liveTransform).viewScale,
     });
     this.#instance = instance;
     return () => {
@@ -289,6 +301,7 @@ export default class MiniMap extends Component<MiniMapSignature> {
         role="img"
         class="ember-flow__minimap-svg"
         {{this.setup this.store.panZoom}}
+        {{liveTransform this.store this.applyTransform}}
         {{this.sync this.store.panZoom @pannable @zoomable @inversePan @zoomStep}}
         {{on "click" this.onSvgClick}}
       >

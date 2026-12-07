@@ -40,7 +40,7 @@ The component that renders `<EmberFlow>` is outside the flow, so it can't use ho
 | `useEdgeId(this)` | `string \| undefined` | id of the edge this component is rendered in |
 | `useNodes(this)` | `Box<Node[]>` | all nodes |
 | `useEdges(this)` | `Box<Edge[]>` | all edges |
-| `useViewport(this)` | `Box<Viewport>` | `{ x, y, zoom }` |
+| `useViewport(this)` | `Box<Viewport>` | `{ x, y, zoom }`, live during pan and zoom (it turns off the [pan fast path](/guide/testing#performance)) |
 | `useNode(this, id?)` | `Box<Node \| undefined>` | one node; defaults to the surrounding node |
 | `useInternalNode(this, id?)` | `Box<InternalNode \| undefined>` | one node with `measured` and `internals.positionAbsolute` |
 | `useEdge(this, id?)` | `Box<Edge \| undefined>` | one edge; defaults to the surrounding edge |
