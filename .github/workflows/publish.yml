@@ -1,0 +1,38 @@
+# Publishes to npm when a "Prepare Release" PR (see plan-release.yml) is merged.
+# Uses npm trusted publishing (OIDC): configure it for `ember-flow` on npmjs.com first. See RELEASE.md.
+name: Publish Stable
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    # only when a merged "Prepare Release" PR wrote a new plan
+    paths: ['.release-plan.json']
+
+concurrency:
+  group: publish-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    name: 'NPM Publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+          cache: pnpm
+      - run: npm install -g npm@latest # trusted publishing needs npm >= 11.5.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Publish to NPM
+        run: NPM_CONFIG_PROVENANCE=true pnpm release-plan publish
+        env:
+          GITHUB_AUTH: ${{ secrets.GITHUB_TOKEN }}

@@ -13,11 +13,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "",
+    "url": "git+https://github.com/betocantu93/ember-flow.git",
     "directory": "packages/ember-flow"
   },
   "license": "MIT",
-  "author": "",
+  "author": "Ember Flow contributors",
   "imports": {
     "#src/*": "./src/*"
   },
@@ -132,5 +132,9 @@
   "peerDependencies": {
     "@glimmer/component": ">= 2.0.0",
     "ember-source": ">= 6.8.0"
+  },
+  "homepage": "https://betocantu93.github.io/ember-flow/",
+  "bugs": {
+    "url": "https://github.com/betocantu93/ember-flow/issues"
   }
 }

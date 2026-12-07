@@ -19,7 +19,8 @@
   },
   "devDependencies": {
     "@xyflow/system": "^1.0.1",
-    "concurrently": "^10.0.7"
+    "concurrently": "^10.0.7",
+    "release-plan": "^0.20.1"
   },
   "packageManager": "pnpm@10.28.0",
   "engines": {
