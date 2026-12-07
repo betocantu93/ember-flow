@@ -1,6 +1,14 @@
 import Component from '@glimmer/component';
-import { cached } from '@glimmer/tracking';
-import { getEdgePosition, getElevatedEdgeZIndex, getMarkerId } from '@xyflow/system';
+import { cached, tracked } from '@glimmer/tracking';
+import {
+  getEdgePosition,
+  getElevatedEdgeZIndex,
+  getMarkerId,
+  Position,
+  type Connection,
+  type FinalConnectionState,
+  type HandleType,
+} from '@xyflow/system';
 import { concat } from '@ember/helper';
 import { on } from '@ember/modifier';
 import CaptureElement from '../modifiers/capture-element.ts';
@@ -43,6 +51,71 @@ export default class EdgeWrapper extends Component<Signature> {
 
   get isReconnectable() {
     return this.edge?.reconnectable ?? this.args.store.edgesReconnectable;
+  }
+
+  /** While a reconnect drag runs, the edge itself is not drawn (the connection line is). */
+  @tracked updating = false;
+  /** Pointer over a reconnect anchor. */
+  @tracked mouseOver = false;
+  #reconnectHandleType: HandleType = 'source';
+
+  get hasReconnectListener() {
+    const { callbacks } = this.args.store;
+    return Boolean(callbacks['onReconnect'] || callbacks['onReconnectStart'] || callbacks['onReconnectEnd']);
+  }
+
+  /** Which ends get a reconnect anchor. */
+  get anchors(): { source: boolean; target: boolean } {
+    const reconnectable = this.hasReconnectListener && this.isReconnectable;
+    return {
+      source: reconnectable === true || reconnectable === 'source',
+      target: reconnectable === true || reconnectable === 'target',
+    };
+  }
+
+  anchorX = (x: number, position: Position) => {
+    const r = this.args.store.reconnectRadius;
+    return position === Position.Left ? x - r : position === Position.Right ? x + r : x;
+  };
+
+  anchorY = (y: number, position: Position) => {
+    const r = this.args.store.reconnectRadius;
+    return position === Position.Top ? y - r : position === Position.Bottom ? y + r : y;
+  };
+
+  onAnchorEnter = () => (this.mouseOver = true);
+  onAnchorOut = () => (this.mouseOver = false);
+  onSourceAnchorDown = (event: MouseEvent) => this.#reconnect(event, true);
+  onTargetAnchorDown = (event: MouseEvent) => this.#reconnect(event, false);
+
+  #reconnect(event: MouseEvent, isSourceHandle: boolean) {
+    const edge = this.edge;
+    if (event.button !== 0 || !edge) return;
+    const { store } = this.args;
+    const handleType: HandleType = isSourceHandle ? 'target' : 'source';
+    this.#reconnectHandleType = handleType;
+    store.startConnection(event, {
+      nodeId: isSourceHandle ? edge.target : edge.source,
+      handleId: (isSourceHandle ? edge.targetHandle : edge.sourceHandle) ?? null,
+      type: handleType,
+      reconnectHandleType: handleType,
+      onReconnectStart: (evt) => {
+        this.updating = true;
+        const stored = this.#stored();
+        if (stored) store.emit('onReconnectStart', { event: evt, edge: stored, handleType: this.#reconnectHandleType });
+      },
+      onReconnect: (evt, connection: Connection) => {
+        const stored = this.#stored();
+        if (stored) store.emit('onReconnect', { event: evt, edge: stored, connection });
+      },
+      onReconnectEnd: (evt, connectionState: FinalConnectionState) => {
+        const stored = this.#stored();
+        if (stored) {
+          store.emit('onReconnectEnd', { event: evt, edge: stored, handleType: this.#reconnectHandleType, connectionState });
+        }
+        this.updating = false;
+      },
+    });
   }
 
   /** Untracked: set by the CaptureElement modifier, only read in event handlers. */
@@ -140,6 +213,7 @@ export default class EdgeWrapper extends Component<Signature> {
       this.args.store.noPanClassName,
       edge.class ?? undefined,
       {
+        updating: this.mouseOver,
         selected: edge.selected,
         animated: edge.animated,
         inactive: !this.isSelectable && !this.args.store.callbacks['onEdgeClick'],
@@ -173,6 +247,7 @@ export default class EdgeWrapper extends Component<Signature> {
             {{on "mouseleave" this.onMouseLeave}}
             {{on "keydown" this.onKeyDown}}
           >
+            {{#unless this.updating}}
             <this.typeInfo.component
               @id={{layout.edge.id}}
               @source={{layout.edge.source}}
@@ -204,6 +279,41 @@ export default class EdgeWrapper extends Component<Signature> {
               @interactionWidth={{layout.edge.interactionWidth}}
               @pathOptions={{layout.edge.pathOptions}}
             />
+            {{/unless}}
+            {{#if this.anchors.source}}
+              <g
+                {{on "mousedown" this.onSourceAnchorDown}}
+                {{on "mouseenter" this.onAnchorEnter}}
+                {{on "mouseout" this.onAnchorOut}}
+              >
+                <circle
+                  class="ember-flow__edgeupdater ember-flow__edgeupdater-source"
+                  data-type="source"
+                  cx={{this.anchorX layout.position.sourceX layout.position.sourcePosition}}
+                  cy={{this.anchorY layout.position.sourceY layout.position.sourcePosition}}
+                  r={{@store.reconnectRadius}}
+                  stroke="transparent"
+                  fill="transparent"
+                />
+              </g>
+            {{/if}}
+            {{#if this.anchors.target}}
+              <g
+                {{on "mousedown" this.onTargetAnchorDown}}
+                {{on "mouseenter" this.onAnchorEnter}}
+                {{on "mouseout" this.onAnchorOut}}
+              >
+                <circle
+                  class="ember-flow__edgeupdater ember-flow__edgeupdater-target"
+                  data-type="target"
+                  cx={{this.anchorX layout.position.targetX layout.position.targetPosition}}
+                  cy={{this.anchorY layout.position.targetY layout.position.targetPosition}}
+                  r={{@store.reconnectRadius}}
+                  stroke="transparent"
+                  fill="transparent"
+                />
+              </g>
+            {{/if}}
           </g>
         </svg>
       {{/if}}

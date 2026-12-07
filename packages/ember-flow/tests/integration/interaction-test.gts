@@ -134,7 +134,10 @@ module('Integration | interaction', function (hooks) {
     flow.updateNodeData('a', { label: 'A2' });
     await settled();
 
-    const types = state.nodeChanges.flatMap((c) => c.toArray().map((change) => change.type));
+    // measurement may add `dimensions` changes in between; the diff itself is what's under test
+    const types = state.nodeChanges
+      .flatMap((c) => c.toArray().map((change) => change.type))
+      .filter((type) => type === 'add' || type === 'replace' || type === 'remove');
     assert.deepEqual(types, ['add', 'replace']);
     assert.dom('.ember-flow__node[data-id="a"]').hasText('A2');
     assert.dom('.ember-flow__node[data-id="b"]').exists();

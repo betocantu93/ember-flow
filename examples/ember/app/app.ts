@@ -13,6 +13,7 @@ Router.map(function () {
     this.route('backgrounds');
     this.route('color-mode');
     this.route('shadow-dom');
+    this.route('reconnect');
   });
 });
 

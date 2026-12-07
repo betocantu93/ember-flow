@@ -1,5 +1,6 @@
 import type { TOC } from '@ember/component/template-only';
 import EdgeRenderer from './edge-renderer.gts';
+import ConnectionLine from '../components/connection-line.gts';
 import NodeRenderer from './node-renderer.gts';
 import Pane from './pane.gts';
 import Viewport from './viewport.gts';
@@ -18,6 +19,7 @@ const ZoomPane: TOC<{ Args: { store: FlowStore } }> = <template>
     <Pane @store={{@store}}>
       <Viewport @store={{@store}}>
         <EdgeRenderer @store={{@store}} />
+        <ConnectionLine @store={{@store}} />
         <div class="ember-flow__edgelabel-renderer"></div>
         <NodeRenderer @store={{@store}} />
         <div class="ember-flow__viewport-portal"></div>

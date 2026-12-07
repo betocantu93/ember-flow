@@ -1,6 +1,8 @@
 import type {
   ColorMode,
   ConnectionLineType,
+  HandleBounds,
+  XYPosition,
   EdgeMarkerType,
   ConnectionMode,
   CoordinateExtent,
@@ -96,6 +98,26 @@ export interface NodeProps<NodeType extends Node = Node> {
   sourcePosition?: Position;
   targetPosition?: Position;
   dragHandle?: string;
+}
+
+/** Args a custom `connectionLineComponent` receives (React Flow's ConnectionLineComponentProps). */
+export interface ConnectionLineComponentProps<NodeType extends Node = Node> {
+  fromX: number;
+  fromY: number;
+  fromPosition: Position;
+  toX: number;
+  toY: number;
+  toPosition: Position;
+  fromNode: InternalNode<NodeType>;
+  fromHandle: HandleBounds | null;
+  toNode: InternalNode<NodeType> | null;
+  toHandle: HandleBounds | null;
+  markerStart?: string;
+  markerEnd?: string;
+  connectionStatus: string | null;
+  connectionLineType: ConnectionLineType;
+  connectionLineStyle?: Styles;
+  pointer: XYPosition;
 }
 
 /** Args every custom edge component receives. */
@@ -197,6 +219,10 @@ export interface EmberFlowOptions<NodeType extends Node = Node, EdgeType extends
   defaultMarkerColor?: string;
   connectionRadius?: number;
   connectOnClick?: boolean;
+  /** Pixels the pointer must move before a drag from a handle starts a connection. */
+  connectionDragThreshold?: number;
+  /** Custom connection line, rendered inside the connection line's `<g>`. */
+  connectionLineComponent?: ComponentLike<{ Args: ConnectionLineComponentProps }>;
   isValidConnection?: IsValidConnection<EdgeType>;
   defaultEdgeOptions?: DefaultEdgeOptions;
   elevateNodesOnSelect?: boolean;
@@ -278,7 +304,7 @@ export interface EmberFlowOptions<NodeType extends Node = Node, EdgeType extends
   onConnectEnd?: (params: { event?: MouseEvent | TouchEvent; connectionState: FinalConnectionState }) => void;
   onClickConnectStart?: (params: { event?: MouseEvent | TouchEvent } & OnConnectStartParams) => void;
   onClickConnectEnd?: (params: { event?: MouseEvent | TouchEvent; connectionState: FinalConnectionState }) => void;
-  onReconnect?: (params: { edge: EdgeType; connection: Connection }) => void;
+  onReconnect?: (params: { event: MouseEvent | TouchEvent; edge: EdgeType; connection: Connection }) => void;
   onReconnectStart?: (params: { event: MouseEvent | TouchEvent; edge: EdgeType; handleType: HandleType }) => void;
   onReconnectEnd?: (params: {
     event: MouseEvent | TouchEvent;

@@ -7,6 +7,8 @@ import {
   evaluateAbsolutePosition,
   getConnectionsFromLookup,
   getElementsToRemove,
+  getEventPosition,
+  getHostForElement,
   getNodeDimensions,
   getNodesBounds as getNodesBoundsSystem,
   getOverlappingArea,
@@ -34,6 +36,8 @@ import {
   mergeAriaLabelConfig,
   NodeChangeset,
   panBy as panBySystem,
+  Position,
+  XYHandle,
   PanOnScrollMode,
   pointToRendererPoint,
   rendererPointToPoint,
@@ -43,7 +47,11 @@ import {
   withResolvers,
   type AriaLabelConfig,
   type ConnectionLookup,
+  type Connection,
   type ConnectionState,
+  type FinalConnectionState,
+  type HandleType,
+  type IsValidConnection,
   type CoordinateExtent,
   type EdgeLookup,
   type HandleBounds,
@@ -76,6 +84,17 @@ import type {
 } from '../types.ts';
 
 type ErrorCode = string;
+
+export interface StartConnectionParams<NodeType extends Node = Node> {
+  nodeId: string;
+  handleId: string | null;
+  type: HandleType;
+  isValidConnection?: IsValidConnection | null;
+  reconnectHandleType?: HandleType;
+  onReconnectStart?: (event: MouseEvent | TouchEvent) => void;
+  onReconnect?: (event: MouseEvent | TouchEvent, connection: Connection) => void;
+  onReconnectEnd?: (event: MouseEvent | TouchEvent, connectionState: FinalConnectionState<InternalNode<NodeType>>) => void;
+}
 import { KeyPressTracker } from '../utils/key-press.ts';
 
 type Callback = (...args: any[]) => unknown;
@@ -119,6 +138,8 @@ const CONFIG_KEYS = [
   'defaultMarkerColor',
   'connectionRadius',
   'connectOnClick',
+  'connectionDragThreshold',
+  'connectionLineComponent',
   'isValidConnection',
   'defaultEdgeOptions',
   'elevateNodesOnSelect',
@@ -240,6 +261,8 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   @tracked defaultMarkerColor = '#b1b1b7';
   @tracked connectionRadius = 20;
   @tracked connectOnClick = true;
+  @tracked connectionDragThreshold = 1;
+  @tracked connectionLineComponent: EmberFlowOptions['connectionLineComponent'] = undefined;
   @tracked isValidConnection: EmberFlowOptions<NodeType, EdgeType>['isValidConnection'] = undefined;
   @tracked defaultEdgeOptions: DefaultEdgeOptions | undefined = undefined;
   @tracked elevateNodesOnSelect = true;
@@ -777,6 +800,136 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   /** @deprecated use `getNodeConnections` */
   getHandleConnections = ({ type, id, nodeId }: { type: 'source' | 'target'; id?: string | null; nodeId: string }) =>
     Array.from(this.connectionLookup.get(`${nodeId}-${type}${id ? `-${id}` : ''}`)?.values() ?? []);
+
+  // ============================================================================================
+  // Connections (port of @xyflow/vue composables/useHandle.ts)
+  // ============================================================================================
+
+  updateConnection = (connection: ConnectionState<InternalNode<NodeType>>) => {
+    this.connection = connection;
+  };
+
+  cancelConnection = () => {
+    this.connection = initialConnection;
+  };
+
+  #isValidConnection(own?: IsValidConnection | null): IsValidConnection | undefined {
+    return (own || this.isValidConnection || undefined) as IsValidConnection | undefined;
+  }
+
+  /** Drag-to-connect from a handle (or a reconnect anchor, with `reconnectHandleType`). */
+  startConnection(event: MouseEvent | TouchEvent, params: StartConnectionParams<NodeType>) {
+    const handleDomNode = event.currentTarget as Element | null;
+    if (!handleDomNode || !this.domNode) return;
+    const { reconnectHandleType, onReconnectStart, onReconnect, onReconnectEnd } = params;
+
+    XYHandle.onPointerDown(event, {
+      autoPanOnConnect: this.autoPanOnConnect,
+      connectionMode: this.connectionMode,
+      connectionRadius: this.connectionRadius,
+      domNode: this.domNode,
+      handleId: params.handleId,
+      nodeId: params.nodeId,
+      isTarget: params.type === 'target',
+      nodeLookup: this.systemNodeLookup as never,
+      lib: 'ember',
+      flowId: this.id,
+      edgeUpdaterType: reconnectHandleType,
+      autoPanSpeed: this.autoPanSpeed,
+      dragThreshold: this.connectionDragThreshold,
+      handleDomNode,
+      panBy: this.panBy,
+      isValidConnection: this.#isValidConnection(params.isValidConnection),
+      getTransform: () => this.transform,
+      getFromHandle: () => (this.connection.inProgress ? this.connection.fromHandle : null),
+      updateConnection: this.updateConnection as never,
+      cancelConnection: this.cancelConnection,
+      onConnectStart: (evt, startParams) => {
+        this.emit('onConnectStart', { event: evt, ...startParams });
+        if (reconnectHandleType) onReconnectStart?.(evt);
+      },
+      onConnect: (connection) => {
+        if (onReconnect) onReconnect(event, connection);
+        else this.emit('onConnect', connection);
+      },
+      onConnectEnd: (evt, connectionState) => {
+        this.emit('onConnectEnd', { event: evt, connectionState });
+        if (reconnectHandleType) onReconnectEnd?.(evt, connectionState as never);
+      },
+    });
+  }
+
+  /** Click-to-connect (`connectOnClick`): the first click starts, a click on another handle ends. */
+  clickConnect(event: MouseEvent, params: { nodeId: string; handleId: string | null; type: HandleType; isValidConnection?: IsValidConnection | null }) {
+    if (!this.connectOnClick) return;
+    const { nodeId, handleId, type } = params;
+
+    if (!this.connectionClickStartHandle) {
+      this.emit('onClickConnectStart', { event, nodeId, handleId, handleType: type });
+      this.connectionClickStartHandle = {
+        nodeId,
+        type,
+        id: handleId,
+        position: Position.Top,
+        width: 0,
+        height: 0,
+        ...getEventPosition(event),
+      };
+      return;
+    }
+
+    const node = this.getNode(nodeId);
+    if (node && (node.connectable ?? this.nodesConnectable) === false) return;
+
+    const result = XYHandle.isValid(event, {
+      handle: { nodeId, id: handleId, type },
+      connectionMode: this.connectionMode,
+      fromNodeId: this.connectionClickStartHandle.nodeId,
+      fromHandleId: this.connectionClickStartHandle.id ?? null,
+      fromType: this.connectionClickStartHandle.type,
+      isValidConnection: this.#isValidConnection(params.isValidConnection),
+      doc: getHostForElement(event.target as HTMLElement),
+      lib: 'ember',
+      flowId: this.id,
+      nodeLookup: this.systemNodeLookup as never,
+    });
+
+    const isOwnHandle = result.connection?.source === result.connection?.target;
+    if (result.isValid && result.connection && !isOwnHandle) this.emit('onConnect', result.connection);
+
+    const fromHandle = this.connectionClickStartHandle;
+    const fromNode = this.getInternalNode(fromHandle.nodeId);
+    const toHandle = result.toHandle;
+    const pointer = getEventPosition(event);
+    const connectionState: FinalConnectionState<InternalNode<NodeType>> = fromNode
+      ? {
+          isValid: result.isValid,
+          from: { x: fromHandle.x, y: fromHandle.y },
+          fromHandle: { ...fromHandle, width: 0, height: 0 },
+          fromPosition: fromHandle.position,
+          fromNode,
+          to: toHandle ? { x: toHandle.x, y: toHandle.y } : pointer,
+          toHandle: toHandle ? { ...toHandle, width: 0, height: 0 } : null,
+          toPosition: toHandle?.position ?? null,
+          toNode: toHandle ? (this.getInternalNode(toHandle.nodeId) ?? null) : null,
+          pointer,
+        }
+      : {
+          isValid: null,
+          from: null,
+          fromHandle: null,
+          fromPosition: null,
+          fromNode: null,
+          to: null,
+          toHandle: null,
+          toPosition: null,
+          toNode: null,
+          pointer: null,
+        };
+
+    this.emit('onClickConnectEnd', { event, connectionState });
+    this.connectionClickStartHandle = null;
+  }
 
   panBy = (delta: XYPosition) =>
     panBySystem({
