@@ -79,7 +79,7 @@ Three vendored specs run only against React upstream (`connection-hooks`, `nodes
 
 ## Performance
 
-`examples/ember` serves xyflow's Stress example at `/examples/stress` (`?n=32` for a 32 x 32 grid, `?visible` for `onlyRenderVisibleElements`, `?minimap`, `?bare`). `tests/playwright/perf-stress.mjs` dispatches one pointer event per frame and records the gap between frames, as upstream's FrameRecorder does; `--react` points it at xyflow's own React example for a baseline:
+`examples/ember` serves xyflow's Stress example at `/examples/stress` (`?n=32` for a 32 x 32 grid, `?visible` for `onlyRenderVisibleElements`, `?minimap`, `?bare`, `?noedges`, `?plain` for a node type that renders only its label). `tests/playwright/perf-stress.mjs` dispatches one pointer event per frame and records the gap between frames, as upstream's FrameRecorder does; `--react` points it at xyflow's own React example for a baseline:
 
 ```sh
 pnpm --filter ember-examples build && pnpm --filter ember-examples exec vite preview --port 4300
@@ -92,10 +92,10 @@ Headless Chromium in a CI-class container, frames per second:
 | --- | --- | --- | --- |
 | Ember Flow, 625 nodes + 624 edges | 60 | 60 | 60 |
 | React Flow, 625 nodes | 60 | 60 | 60 |
-| Ember Flow, 1024 nodes + 1023 edges | 30–38 | 57–59 | 56–60 |
+| Ember Flow, 1024 nodes + 1023 edges | 56–60 | 57–60 | 56–60 |
 | React Flow, 1024 nodes | 60 | 60 | 59 |
 
-Glimmer revalidates every rendered binding after any tracked change (about 80 tags per node or edge), while React re-renders only the components whose selectors changed. So past roughly a thousand rendered elements, any tracked write per frame costs Ember Flow more than it costs React Flow.
+Glimmer revalidates every rendered binding after any tracked change, while React re-renders only the components whose selectors changed. So the cost of a frame grows with the number of bindings on screen, not with what changed. Ember Flow keeps that number small: each node, handle and edge sets its attributes (position, class, style, a11y) from one modifier, so it is one tag over the values it reads, not one per attribute. Built-in edge types draw their path directly in the edge wrapper; custom edge types still get the full component API. That took a drag frame at 1k nodes from about 320k tag checks to about 137k.
 
 **Pan and zoom avoid that write.** During a user's pan or zoom gesture the new transform goes straight to the elements that draw it: the viewport, Background, MiniMap, NodeToolbar, EdgeToolbar, NodeResizer and the selection box. The tracked `transform` (and so `flow.viewport` in templates) is written once, at the end of the gesture. Everything you call from JavaScript (`getViewport`, `screenToFlowPosition`, `getZoom`, ...) sees the live value, and `onMove` / `onViewportChange` still fire every frame. The fast path turns itself off, and every frame renders as before, when:
 
@@ -103,7 +103,7 @@ Glimmer revalidates every rendered binding after any tracked change (about 80 ta
 - `@onlyRenderVisibleElements` is set, because what is visible changes with the viewport;
 - the change is programmatic (`setViewport`, `fitView`, a controlled `@viewport`, ...).
 
-**Dragging is still slower at 1k nodes**, because each frame moves tracked node positions. Rendering fewer elements is the lever there: `@onlyRenderVisibleElements` when the graph is larger than the screen, and lean custom nodes.
+**Custom nodes count too.** Every `{{...}}` in a node template is a binding checked every frame. Past a few thousand elements, use `@onlyRenderVisibleElements` when the graph is larger than the screen, and keep custom nodes lean.
 
 ## Testing your own flows
 

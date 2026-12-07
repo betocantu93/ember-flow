@@ -2,9 +2,10 @@ import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { errorMessages, getNodeDimensions, getNodesInside, isInputDOMNode, nodeHasDimensions } from '@xyflow/system';
 import { NODE_ID, provide } from '../context.ts';
-import Drag, { type DragEventArgs } from '../modifiers/drag.ts';
-import ObserveNode from '../modifiers/observe-node.ts';
-import listen, { type Listeners } from '../modifiers/listen.ts';
+import type { DragEventArgs, DragNamed } from '../modifiers/drag.ts';
+import NodeElement from '../modifiers/node-element.ts';
+import type { Listeners } from '../modifiers/listen.ts';
+import type { Attrs } from '../utils/attrs.ts';
 import { ARIA_NODE_DESC_KEY, arrowKeyDiffs, elementSelectionKeys } from '../utils/a11y.ts';
 import { builtinNodeTypes } from '../nodes/index.ts';
 import type { FlowStore } from '../store/flow-store.ts';
@@ -36,9 +37,14 @@ export default class NodeWrapper extends Component<Signature> {
     focus: (event) => this.onFocus(event),
   };
 
-  /** XYDrag's options as one argument: one reference to revalidate instead of eight. */
-  @cached
-  get dragOptions() {
+  /**
+   * XYDrag's options, read by the node element modifier.
+   *
+   * The getters below are plain (not `@cached`) on purpose: they are read by one modifier (and by
+   * whichever args the node component uses), and a plain getter hands Glimmer the tracked values it
+   * read directly, where `@cached` would add a cache tag per getter per node to revalidate.
+   */
+  get dragOptions(): DragNamed {
     const node = this.node;
     return {
       nodeId: node?.id,
@@ -53,27 +59,28 @@ export default class NodeWrapper extends Component<Signature> {
   }
 
   /** Per-key tag: a change to another node does not re-render this one. */
-  @cached
   get node(): InternalNode | undefined {
     return this.args.store.nodeLookup.get(this.args.id);
   }
 
-  @cached
+  /** The node, unless it is missing or hidden (then nothing renders). */
+  get visibleNode(): InternalNode | undefined {
+    const node = this.node;
+    return node && !node.hidden ? node : undefined;
+  }
+
   get isDraggable() {
     return this.node?.draggable ?? this.args.store.nodesDraggable;
   }
 
-  @cached
   get isSelectable() {
     return this.node?.selectable ?? this.args.store.elementsSelectable;
   }
 
-  @cached
   get isConnectable() {
     return this.node?.connectable ?? this.args.store.nodesConnectable;
   }
 
-  @cached
   get isFocusable() {
     return this.node?.focusable ?? this.args.store.nodesFocusable;
   }
@@ -87,28 +94,28 @@ export default class NodeWrapper extends Component<Signature> {
     return { name: 'default', component: builtinNodeTypes['default']! };
   }
 
-  @cached
-  get className() {
+  /** Every dynamic attribute of the node element, applied by the node element modifier. */
+  get elementAttrs(): Attrs {
     const node = this.node!;
     const { store } = this.args;
-    return classNames(
+    const isDraggable = this.isDraggable;
+    const isSelectable = this.isSelectable;
+    const isFocusable = this.isFocusable;
+
+    const className = classNames(
       'ember-flow__node',
       `ember-flow__node-${this.typeInfo.name}`,
-      this.isDraggable && store.noPanClassName,
+      isDraggable && store.noPanClassName,
       {
         dragging: this.dragging,
-        draggable: this.isDraggable,
+        draggable: isDraggable,
         selected: node.selected,
-        selectable: this.isSelectable,
+        selectable: isSelectable,
         parent: node.internals.isParent,
       },
       node.class ?? undefined,
     );
-  }
 
-  @cached
-  get style() {
-    const node = this.node!;
     const userStyle = { ...node.style };
     const isMeasured = !!node.internals.handleBounds;
     const width = node.width ?? (isMeasured ? undefined : node.initialWidth);
@@ -117,26 +124,29 @@ export default class NodeWrapper extends Component<Signature> {
     if (userStyle.height == null && height != null) userStyle.height = height;
     const zIndex = node.internals.z ?? Number(userStyle.zIndex ?? 0);
     const { x, y } = node.internals.positionAbsolute;
-    const hasPointerEvents = this.isSelectable || this.isDraggable;
-    return styleString(
+    const style = styleString(
       {
         visibility: nodeHasDimensions(node) ? 'visible' : 'hidden',
         zIndex,
         transform: `translate(${x}px,${y}px)`,
-        pointerEvents: hasPointerEvents ? 'all' : 'none',
+        pointerEvents: isSelectable || isDraggable ? 'all' : 'none',
       },
       userStyle,
-    );
+    ).toString();
+
+    return {
+      'data-id': node.id,
+      class: className,
+      style,
+      tabindex: isFocusable ? '0' : null,
+      role: isFocusable ? (node.ariaRole ?? 'group') : null,
+      'aria-describedby': store.disableKeyboardA11y ? null : `${ARIA_NODE_DESC_KEY}-${store.id}`,
+      'aria-label': node.ariaLabel ?? null,
+    };
   }
 
-  @cached
   get dimensions() {
     return getNodeDimensions(this.node!);
-  }
-
-  @cached
-  get ariaDescribedBy() {
-    return this.args.store.disableKeyboardA11y ? undefined : `${ARIA_NODE_DESC_KEY}-${this.args.store.id}`;
   }
 
   // ---- drag ------------------------------------------------------------------------------------
@@ -237,44 +247,30 @@ export default class NodeWrapper extends Component<Signature> {
   };
 
   <template>
-    {{#let this.node as |node|}}
+    {{#let this.visibleNode as |node|}}
       {{#if node}}
-        {{#unless node.hidden}}
-          <div
-            data-id={{node.id}}
-            class={{this.className}}
-            style={{this.style}}
-            tabindex={{if this.isFocusable "0"}}
-            role={{if this.isFocusable (if node.ariaRole node.ariaRole "group")}}
-            aria-describedby={{this.ariaDescribedBy}}
-            aria-label={{node.ariaLabel}}
-            aria-roledescription="node"
-            {{listen this.listeners}}
-            {{Drag @store options=this.dragOptions}}
-            {{ObserveNode @store @resizeObserver node}}
-          >
-            <this.typeInfo.component
-              @id={{node.id}}
-              @type={{node.type}}
-              @data={{node.data}}
-              @selected={{if node.selected true false}}
-              @dragging={{this.dragging}}
-              @draggable={{this.isDraggable}}
-              @selectable={{this.isSelectable}}
-              @deletable={{if node.deletable node.deletable true}}
-              @isConnectable={{this.isConnectable}}
-              @zIndex={{node.internals.z}}
-              @positionAbsoluteX={{node.internals.positionAbsolute.x}}
-              @positionAbsoluteY={{node.internals.positionAbsolute.y}}
-              @width={{this.dimensions.width}}
-              @height={{this.dimensions.height}}
-              @parentId={{node.parentId}}
-              @sourcePosition={{node.sourcePosition}}
-              @targetPosition={{node.targetPosition}}
-              @dragHandle={{node.dragHandle}}
-            />
-          </div>
-        {{/unless}}
+        <div aria-roledescription="node" {{NodeElement this}}>
+          <this.typeInfo.component
+            @id={{node.id}}
+            @type={{node.type}}
+            @data={{node.data}}
+            @selected={{if node.selected true false}}
+            @dragging={{this.dragging}}
+            @draggable={{this.isDraggable}}
+            @selectable={{this.isSelectable}}
+            @deletable={{if node.deletable node.deletable true}}
+            @isConnectable={{this.isConnectable}}
+            @zIndex={{node.internals.z}}
+            @positionAbsoluteX={{node.internals.positionAbsolute.x}}
+            @positionAbsoluteY={{node.internals.positionAbsolute.y}}
+            @width={{this.dimensions.width}}
+            @height={{this.dimensions.height}}
+            @parentId={{node.parentId}}
+            @sourcePosition={{node.sourcePosition}}
+            @targetPosition={{node.targetPosition}}
+            @dragHandle={{node.dragHandle}}
+          />
+        </div>
       {{/if}}
     {{/let}}
   </template>

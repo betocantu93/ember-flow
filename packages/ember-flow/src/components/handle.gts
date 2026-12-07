@@ -1,7 +1,6 @@
 import Component from '@glimmer/component';
-import { cached } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
-import { modifier } from 'ember-modifier';
+import Modifier from 'ember-modifier';
+import { registerDestructor } from '@ember/destroyable';
 import {
   errorMessages,
   areConnectionMapsEqual,
@@ -19,6 +18,7 @@ import {
 import { consumeNodeId, consumeStore } from '../context.ts';
 import type { Edge, InternalNode } from '../types.ts';
 import { classNames } from '../utils/style.ts';
+import { applyAttrs, applyClassTokens, type Attrs } from '../utils/attrs.ts';
 
 export type HandleConnectable =
   | boolean
@@ -57,32 +57,26 @@ export default class Handle extends Component<HandleSignature> {
     if (!this.nodeId) this.store.reportError('010', errorMessages['error010']());
   }
 
-  @cached
   get type(): HandleType {
     return this.args.type ?? 'source';
   }
 
-  @cached
   get position(): Position {
     return this.args.position ?? Position.Top;
   }
 
-  @cached
   get handleId(): string | null {
     return this.args.id ?? null;
   }
 
-  @cached
   get isConnectableStart() {
     return this.args.isConnectableStart ?? true;
   }
 
-  @cached
   get isConnectableEnd() {
     return this.args.isConnectableEnd ?? true;
   }
 
-  @cached
   get internalNode() {
     return this.store.nodeLookup.get(this.nodeId);
   }
@@ -96,7 +90,6 @@ export default class Handle extends Component<HandleSignature> {
     });
   }
 
-  @cached
   get isHandleConnectable(): boolean {
     const connectable = this.args.isConnectable;
     if (connectable === undefined || typeof connectable === 'boolean') {
@@ -109,7 +102,6 @@ export default class Handle extends Component<HandleSignature> {
     return node ? connectable(node as InternalNode, connectedEdges) : false;
   }
 
-  @cached
   get ariaLabel() {
     return this.store.ariaLabelConfig['handle.ariaLabel'];
   }
@@ -118,7 +110,6 @@ export default class Handle extends Component<HandleSignature> {
     return Boolean(handle) && handle!.nodeId === this.nodeId && (handle!.id ?? null) === this.handleId && handle!.type === this.type;
   }
 
-  @cached
   get className() {
     const { store } = this;
     const connection = store.connection;
@@ -179,11 +170,23 @@ export default class Handle extends Component<HandleSignature> {
     });
   };
 
+  /** The handle element's dynamic attributes, applied by HandleElement. */
+  get elementAttrs(): Attrs {
+    const { handleId } = this;
+    return {
+      'data-id': `${this.store.id}-${this.nodeId}-${handleId ?? ''}-${this.type}`,
+      'data-handleid': handleId,
+      'data-nodeid': this.nodeId,
+      'data-handlepos': this.position,
+      'aria-label': this.ariaLabel,
+    };
+  }
+
   /**
    * A handle mounted after its node was measured isn't in the node's handle bounds yet: re-measure
    * the node. Fresh nodes measure all their handles together, so this is a no-op for them.
    */
-  measureOnInsert = modifier((element: HTMLDivElement) => {
+  measureOnInsert(element: HTMLDivElement): (() => void) | undefined {
     const node = this.internalNode;
     const bounds = node?.internals.handleBounds?.[this.type];
     if (!node || !nodeHasDimensions(node) || bounds?.some((b) => (b.id ?? null) === this.handleId)) return;
@@ -194,15 +197,13 @@ export default class Handle extends Component<HandleSignature> {
       this.store.updateNodeInternals(updates);
     });
     return () => cancelAnimationFrame(frame);
-  });
+  }
 
   #prevConnections: Map<string, NodeConnection> | null = null;
 
   /** Fires `@onConnect` / `@onDisconnect` after edges touching this handle change (post-render). */
-  watchConnections = modifier((_element: HTMLDivElement, [onConnect, onDisconnect]: [
-    HandleSignature['Args']['onConnect'],
-    HandleSignature['Args']['onDisconnect'],
-  ]) => {
+  watchConnections() {
+    const { onConnect, onDisconnect } = this.args;
     if (!onConnect && !onDisconnect) return;
     void this.store.connectionRev;
     const connections = this.store.connectionLookup.get(lookupKey(this.nodeId, this.type, this.handleId));
@@ -213,24 +214,46 @@ export default class Handle extends Component<HandleSignature> {
       handleConnectionChange(next, prev, onConnect);
     }
     this.#prevConnections = new Map(connections);
-  });
+  }
 
   <template>
-    <div
-      data-id="{{this.store.id}}-{{this.nodeId}}-{{this.handleId}}-{{this.type}}"
-      data-handleid={{this.handleId}}
-      data-nodeid={{this.nodeId}}
-      data-handlepos={{this.position}}
-      aria-label={{this.ariaLabel}}
-      class={{this.className}}
-      {{on "mousedown" this.onPointerDown}}
-      {{on "touchstart" this.onPointerDown passive=true}}
-      {{on "click" this.onClick}}
-      {{this.measureOnInsert}}
-      {{this.watchConnections @onConnect @onDisconnect}}
-      ...attributes
-    >
+    <div {{HandleElement this}} ...attributes>
       {{yield}}
     </div>
   </template>
+}
+
+/**
+ * Everything dynamic about a handle element in one modifier: attributes, classes, listeners,
+ * re-measuring on insert and the connection callbacks. One tag per handle instead of one per
+ * binding, for the same reason as the node element modifier (see modifiers/node-element.ts).
+ */
+class HandleElement extends Modifier<{ Element: HTMLDivElement; Args: { Positional: [handle: Handle] } }> {
+  #attrs: Attrs | null = null;
+  #classes: Set<string> | null = null;
+  #cleanup: Array<() => void> = [];
+
+  constructor(owner: unknown, args: object) {
+    super(owner as never, args as never);
+    registerDestructor(this, () => this.#cleanup.forEach((fn) => fn()));
+  }
+
+  modify(element: HTMLDivElement, [handle]: [Handle]) {
+    if (!this.#attrs) {
+      const { onPointerDown, onClick } = handle;
+      element.addEventListener('mousedown', onPointerDown);
+      element.addEventListener('touchstart', onPointerDown, { passive: true });
+      element.addEventListener('click', onClick);
+      this.#cleanup.push(() => {
+        element.removeEventListener('mousedown', onPointerDown);
+        element.removeEventListener('touchstart', onPointerDown);
+        element.removeEventListener('click', onClick);
+      });
+      const cancel = handle.measureOnInsert(element);
+      if (cancel) this.#cleanup.push(cancel);
+    }
+    this.#attrs = applyAttrs(element, this.#attrs, handle.elementAttrs);
+    this.#classes = applyClassTokens(element, this.#classes, handle.className);
+    handle.watchConnections();
+  }
 }

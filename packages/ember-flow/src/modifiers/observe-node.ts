@@ -16,22 +16,16 @@ interface Signature {
  * controlled update dropped its `measured` or handle bounds) it is observed afresh, so the
  * ResizeObserver reports it again even though its size did not change (React's useNodeObserver).
  */
-export default class ObserveNodeModifier extends Modifier<Signature> {
+export class NodeObserver {
   #element: HTMLDivElement | null = null;
   #observer: ResizeObserver | null = null;
   #key: string | null = null;
 
-  constructor(owner: unknown, args: object) {
-    super(owner as never, args as never);
-    registerDestructor(this, () => {
-      if (this.#element) this.#observer?.unobserve(this.#element);
-    });
+  destroy() {
+    if (this.#element) this.#observer?.unobserve(this.#element);
   }
 
-  modify(
-    element: HTMLDivElement,
-    [store, resizeObserver, node]: Signature['Args']['Positional'],
-  ) {
+  update(element: HTMLDivElement, store: FlowStore, resizeObserver: ResizeObserver | null, node: InternalNode) {
     // internal nodes are replaced on every change, so the node itself is the only argument
     const { id, type, sourcePosition, targetPosition } = node;
     const initialized = Boolean(node.measured.width && node.measured.height && node.internals.handleBounds);
@@ -47,5 +41,18 @@ export default class ObserveNodeModifier extends Modifier<Signature> {
       resizeObserver?.observe(element);
     }
     this.#key = key;
+  }
+}
+
+export default class ObserveNodeModifier extends Modifier<Signature> {
+  #observer = new NodeObserver();
+
+  constructor(owner: unknown, args: object) {
+    super(owner as never, args as never);
+    registerDestructor(this, () => this.#observer.destroy());
+  }
+
+  modify(element: HTMLDivElement, [store, resizeObserver, node]: Signature['Args']['Positional']) {
+    this.#observer.update(element, store, resizeObserver, node);
   }
 }

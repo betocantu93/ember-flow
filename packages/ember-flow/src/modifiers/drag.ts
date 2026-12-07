@@ -37,13 +37,15 @@ interface Signature {
   };
 }
 
-type Named = Signature['Args']['Named'];
+export type DragNamed = Signature['Args']['Named'];
+type Named = DragNamed;
 
 /**
  * Port of @xyflow/vue's `useDrag`: one XYDrag per draggable element. Position updates from the
  * pointer handler and from XYDrag's auto-pan loop are coalesced into one commit per frame.
+ * Used by the `Drag` modifier below and directly by the node element modifier.
  */
-export default class DragModifier extends Modifier<Signature> {
+export class DragController {
   #instance: XYDragInstance | null = null;
   #element: HTMLElement | null = null;
   #store: FlowStore | null = null;
@@ -53,13 +55,11 @@ export default class DragModifier extends Modifier<Signature> {
   #pendingDragging = false;
   #pendingFrame = 0;
 
-  constructor(owner: unknown, args: object) {
-    super(owner as never, args as never);
-    registerDestructor(this, () => this.#teardown());
+  destroy() {
+    this.#teardown();
   }
 
-  modify(element: HTMLElement, [store]: [FlowStore], args: Named) {
-    const named: Named = args.options ?? args;
+  update(element: HTMLElement, store: FlowStore, named: Named) {
     this.#element = element;
     this.#store = store;
     this.#named = named;
@@ -172,5 +172,18 @@ export default class DragModifier extends Modifier<Signature> {
         this.#named.onDragStop?.({ event, node: node as Node, nodes: nodes as Node[] });
       },
     });
+  }
+}
+
+export default class DragModifier extends Modifier<Signature> {
+  #controller = new DragController();
+
+  constructor(owner: unknown, args: object) {
+    super(owner as never, args as never);
+    registerDestructor(this, () => this.#controller.destroy());
+  }
+
+  modify(element: HTMLElement, [store]: [FlowStore], args: Named) {
+    this.#controller.update(element, store, args.options ?? args);
   }
 }

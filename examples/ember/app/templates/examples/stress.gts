@@ -45,6 +45,10 @@ const size = () => {
 
 const style = htmlSafe('height: 100vh');
 
+/** `?plain`: nodes render only their label (no handles), to measure what the wrapper alone costs. */
+const PlainNode = <template>{{@data.label}}</template>;
+const plainNodeTypes = new URLSearchParams(location.search).has('plain') ? { default: PlainNode } : undefined;
+
 export default class StressExample extends Component {
   initial = getNodesAndEdges(size(), size());
   @tracked nodes: Node[] = this.initial.nodes;
@@ -73,6 +77,7 @@ export default class StressExample extends Component {
         @onNodesChange={{this.onNodesChange}}
         @onEdgesChange={{this.onEdgesChange}}
         @onConnect={{this.onConnect}}
+        @nodeTypes={{plainNodeTypes}}
         @onlyRenderVisibleElements={{this.visibleOnly}}
         @minZoom={{0.1}}
         @fitView={{true}}

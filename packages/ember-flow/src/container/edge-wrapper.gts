@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import {
   errorMessages,
+  isNumeric,
   getEdgePosition,
   getElevatedEdgeZIndex,
   getMarkerId,
@@ -10,10 +11,13 @@ import {
   type FinalConnectionState,
   type HandleType,
 } from '@xyflow/system';
-import { concat } from '@ember/helper';
 import { on } from '@ember/modifier';
-import CaptureElement from '../modifiers/capture-element.ts';
-import listen, { type Listeners } from '../modifiers/listen.ts';
+import Modifier from 'ember-modifier';
+import { registerDestructor } from '@ember/destroyable';
+import type { Listeners } from '../modifiers/listen.ts';
+import { builtinPaths, type PathResult } from '../edges/path-edges.gts';
+import EdgeText from '../edges/edge-text.gts';
+import { applyAttrs, type Attrs } from '../utils/attrs.ts';
 import { elementSelectionKeys } from '../utils/a11y.ts';
 import { EDGE_ID, provide } from '../context.ts';
 import { builtinEdgeTypes } from '../edges/index.ts';
@@ -32,7 +36,6 @@ export default class EdgeWrapper extends Component<Signature> {
     return this.args.id;
   }
 
-  @cached
   get edge(): Edge | undefined {
     const stored = this.args.store.edgeLookup.get(this.args.id);
     if (!stored) return undefined;
@@ -49,12 +52,10 @@ export default class EdgeWrapper extends Component<Signature> {
     return { name: 'default', component: builtinEdgeTypes['default']! };
   }
 
-  @cached
   get isSelectable() {
     return this.edge?.selectable ?? this.args.store.elementsSelectable;
   }
 
-  @cached
   get isReconnectable() {
     return this.edge?.reconnectable ?? this.args.store.edgesReconnectable;
   }
@@ -185,7 +186,6 @@ export default class EdgeWrapper extends Component<Signature> {
     }
   };
 
-  @cached
   get isFocusable() {
     return this.edge?.focusable ?? this.args.store.edgesFocusable;
   }
@@ -226,77 +226,148 @@ export default class EdgeWrapper extends Component<Signature> {
   marker = (marker: Edge['markerEnd']) =>
     marker ? `url('#${getMarkerId(marker, this.args.store.id)}')` : undefined;
 
-  svgStyle = (zIndex: number) => styleString({ zIndex });
+  /**
+   * The path function when the edge's type is a built-in one (bezier, straight, step, ...): the
+   * wrapper then draws the paths itself, from its element modifier, instead of rendering
+   * BezierEdge > BaseEdge with thirty arguments. Same DOM; a fraction of the tags (see EdgeElement).
+   */
+  get builtinPath(): ((input: Parameters<NonNullable<ReturnType<typeof builtinPaths.get>>>[0]) => PathResult) | undefined {
+    return builtinPaths.get(this.typeInfo.component);
+  }
 
-  className = (edge: Edge) =>
-    classNames(
-      'ember-flow__edge',
-      `ember-flow__edge-${this.typeInfo.name}`,
-      this.args.store.noPanClassName,
-      edge.class ?? undefined,
-      {
-        updating: this.mouseOver,
-        selected: edge.selected,
-        animated: edge.animated,
-        inactive: !this.isSelectable && !this.args.store.callbacks['onEdgeClick'],
-        selectable: this.isSelectable,
+  /** The built-in path, its label position, and the label to show (if any). */
+  @cached
+  get drawn(): { path: string; labelX: number; labelY: number } | null {
+    const layout = this.layout;
+    const pathFor = this.builtinPath;
+    if (!layout || !pathFor) return null;
+    const [path, labelX, labelY] = pathFor({ ...layout.position, pathOptions: layout.edge.pathOptions });
+    return { path, labelX, labelY };
+  }
+
+  get interactionWidth() {
+    const width = this.edge?.interactionWidth;
+    return width === undefined ? 20 : width;
+  }
+
+  /** Label of a built-in edge, when it has one and a position. */
+  get label() {
+    const edge = this.edge;
+    const drawn = this.drawn;
+    if (!edge?.label || !drawn || !isNumeric(drawn.labelX) || !isNumeric(drawn.labelY)) return null;
+    return { edge, x: drawn.labelX, y: drawn.labelY };
+  }
+
+  /** Attributes of the `<svg>`, the `<g>` and (built-in types) the two paths, set by EdgeElement. */
+  get elementAttrs(): { svg: Attrs; group: Attrs; path: Attrs | null; interaction: Attrs | null } | null {
+    const layout = this.layout;
+    if (!layout) return null;
+    const { edge, zIndex } = layout;
+    const { store } = this.args;
+    const isSelectable = this.isSelectable;
+    const isFocusable = this.isFocusable;
+    const ariaLabel =
+      (edge.ariaLabel as string | null | undefined) === null
+        ? null
+        : (edge.ariaLabel ?? `Edge from ${edge.source} to ${edge.target}`);
+    const drawn = this.drawn;
+    return {
+      svg: { style: styleString({ zIndex }).toString() },
+      group: {
+        'data-id': edge.id,
+        class: classNames(
+          'ember-flow__edge',
+          `ember-flow__edge-${this.typeInfo.name}`,
+          store.noPanClassName,
+          edge.class ?? undefined,
+          {
+            updating: this.mouseOver,
+            selected: edge.selected,
+            animated: edge.animated,
+            inactive: !isSelectable && !store.callbacks['onEdgeClick'],
+            selectable: isSelectable,
+          },
+        ),
+        tabindex: isFocusable ? '0' : null,
+        role: isFocusable ? 'group' : 'img',
+        'aria-label': ariaLabel,
+        'aria-describedby': isFocusable ? `ember-flow__edge-desc-${store.id}` : null,
       },
-    );
-
-  ariaLabel = (edge: Edge) =>
-    (edge.ariaLabel as string | null | undefined) === null
-      ? undefined
-      : (edge.ariaLabel ?? `Edge from ${edge.source} to ${edge.target}`);
+      path: drawn
+        ? {
+            id: edge.id,
+            d: drawn.path,
+            style: edge.style ? styleString(edge.style).toString() : null,
+            'marker-end': this.marker(edge.markerEnd) ?? null,
+            'marker-start': this.marker(edge.markerStart) ?? null,
+          }
+        : null,
+      interaction: drawn && this.interactionWidth ? { d: drawn.path, 'stroke-width': String(this.interactionWidth) } : null,
+    };
+  }
 
   <template>
-    {{#let this.layout as |layout|}}
-      {{#if layout}}
-        <svg style={{this.svgStyle layout.zIndex}}>
-          <g
-            data-id={{layout.edge.id}}
-            class={{this.className layout.edge}}
-            tabindex={{if this.isFocusable "0"}}
-            role={{if this.isFocusable "group" "img"}}
-            aria-label={{this.ariaLabel layout.edge}}
-            aria-describedby={{if this.isFocusable (concat "ember-flow__edge-desc-" @store.id)}}
-            aria-roledescription="edge"
-            {{CaptureElement this.setElement}}
-            {{listen this.listeners}}
-          >
-            {{#unless this.updating}}
-            <this.typeInfo.component
-              @id={{layout.edge.id}}
-              @source={{layout.edge.source}}
-              @target={{layout.edge.target}}
-              @type={{layout.edge.type}}
-              @data={{layout.edge.data}}
-              @selected={{layout.edge.selected}}
-              @animated={{layout.edge.animated}}
-              @selectable={{this.isSelectable}}
-              @reconnectable={{this.isReconnectable}}
-              @deletable={{layout.edge.deletable}}
-              @label={{layout.edge.label}}
-              @labelStyle={{layout.edge.labelStyle}}
-              @labelShowBg={{layout.edge.labelShowBg}}
-              @labelBgStyle={{layout.edge.labelBgStyle}}
-              @labelBgPadding={{layout.edge.labelBgPadding}}
-              @labelBgBorderRadius={{layout.edge.labelBgBorderRadius}}
-              @style={{layout.edge.style}}
-              @markerStart={{this.marker layout.edge.markerStart}}
-              @markerEnd={{this.marker layout.edge.markerEnd}}
-              @sourceX={{layout.position.sourceX}}
-              @sourceY={{layout.position.sourceY}}
-              @targetX={{layout.position.targetX}}
-              @targetY={{layout.position.targetY}}
-              @sourcePosition={{layout.position.sourcePosition}}
-              @targetPosition={{layout.position.targetPosition}}
-              @sourceHandleId={{layout.edge.sourceHandle}}
-              @targetHandleId={{layout.edge.targetHandle}}
-              @interactionWidth={{layout.edge.interactionWidth}}
-              @pathOptions={{layout.edge.pathOptions}}
-            />
-            {{/unless}}
-            {{#if this.anchors.source}}
+    {{#if this.layout}}
+      <svg>
+        <g aria-roledescription="edge" {{EdgeElement this}}>
+          {{#unless this.updating}}
+            {{#if this.drawn}}
+              <path class="ember-flow__edge-path" />
+              {{#if this.interactionWidth}}
+                <path fill="none" stroke-opacity="0" class="ember-flow__edge-interaction" />
+              {{/if}}
+              {{#let this.label as |label|}}
+                {{#if label}}
+                  <EdgeText
+                    @x={{label.x}}
+                    @y={{label.y}}
+                    @label={{label.edge.label}}
+                    @labelStyle={{label.edge.labelStyle}}
+                    @labelShowBg={{label.edge.labelShowBg}}
+                    @labelBgStyle={{label.edge.labelBgStyle}}
+                    @labelBgPadding={{label.edge.labelBgPadding}}
+                    @labelBgBorderRadius={{label.edge.labelBgBorderRadius}}
+                  />
+                {{/if}}
+              {{/let}}
+            {{else}}
+              {{#let this.layout as |layout|}}
+                <this.typeInfo.component
+                  @id={{layout.edge.id}}
+                  @source={{layout.edge.source}}
+                  @target={{layout.edge.target}}
+                  @type={{layout.edge.type}}
+                  @data={{layout.edge.data}}
+                  @selected={{layout.edge.selected}}
+                  @animated={{layout.edge.animated}}
+                  @selectable={{this.isSelectable}}
+                  @reconnectable={{this.isReconnectable}}
+                  @deletable={{layout.edge.deletable}}
+                  @label={{layout.edge.label}}
+                  @labelStyle={{layout.edge.labelStyle}}
+                  @labelShowBg={{layout.edge.labelShowBg}}
+                  @labelBgStyle={{layout.edge.labelBgStyle}}
+                  @labelBgPadding={{layout.edge.labelBgPadding}}
+                  @labelBgBorderRadius={{layout.edge.labelBgBorderRadius}}
+                  @style={{layout.edge.style}}
+                  @markerStart={{this.marker layout.edge.markerStart}}
+                  @markerEnd={{this.marker layout.edge.markerEnd}}
+                  @sourceX={{layout.position.sourceX}}
+                  @sourceY={{layout.position.sourceY}}
+                  @targetX={{layout.position.targetX}}
+                  @targetY={{layout.position.targetY}}
+                  @sourcePosition={{layout.position.sourcePosition}}
+                  @targetPosition={{layout.position.targetPosition}}
+                  @sourceHandleId={{layout.edge.sourceHandle}}
+                  @targetHandleId={{layout.edge.targetHandle}}
+                  @interactionWidth={{layout.edge.interactionWidth}}
+                  @pathOptions={{layout.edge.pathOptions}}
+                />
+              {{/let}}
+            {{/if}}
+          {{/unless}}
+          {{#if this.anchors.source}}
+            {{#let this.layout as |layout|}}
               <g
                 {{on "mousedown" this.onSourceAnchorDown}}
                 {{on "mouseenter" this.onAnchorEnter}}
@@ -312,8 +383,10 @@ export default class EdgeWrapper extends Component<Signature> {
                   fill="transparent"
                 />
               </g>
-            {{/if}}
-            {{#if this.anchors.target}}
+            {{/let}}
+          {{/if}}
+          {{#if this.anchors.target}}
+            {{#let this.layout as |layout|}}
               <g
                 {{on "mousedown" this.onTargetAnchorDown}}
                 {{on "mouseenter" this.onAnchorEnter}}
@@ -329,10 +402,56 @@ export default class EdgeWrapper extends Component<Signature> {
                   fill="transparent"
                 />
               </g>
-            {{/if}}
-          </g>
-        </svg>
-      {{/if}}
-    {{/let}}
+            {{/let}}
+          {{/if}}
+        </g>
+      </svg>
+    {{/if}}
   </template>
+}
+
+/**
+ * Everything dynamic about an edge in one modifier on its `<g>`: the `<svg>`'s z-index, the group's
+ * attributes and listeners, and for built-in types the visible and interaction paths. One tag per
+ * edge instead of one per binding (see modifiers/node-element.ts for why that matters).
+ */
+class EdgeElement extends Modifier<{ Element: SVGGElement; Args: { Positional: [wrapper: EdgeWrapper] } }> {
+  #svg: Attrs | null = null;
+  #group: Attrs | null = null;
+  #path: Attrs | null = null;
+  #interaction: Attrs | null = null;
+  #pathElement: Element | null = null;
+  #interactionElement: Element | null = null;
+  #cleanup: (() => void) | null = null;
+
+  constructor(owner: unknown, args: object) {
+    super(owner as never, args as never);
+    registerDestructor(this, () => this.#cleanup?.());
+  }
+
+  modify(element: SVGGElement, [wrapper]: [EdgeWrapper]) {
+    if (!this.#cleanup) {
+      wrapper.setElement(element);
+      const entries = Object.entries(wrapper.listeners) as [string, EventListener][];
+      for (const [name, handler] of entries) element.addEventListener(name, handler);
+      this.#cleanup = () => {
+        for (const [name, handler] of entries) element.removeEventListener(name, handler);
+        wrapper.setElement(null);
+      };
+    }
+    const attrs = wrapper.elementAttrs;
+    if (!attrs) return;
+    if (element.parentElement) this.#svg = applyAttrs(element.parentElement, this.#svg, attrs.svg);
+    this.#group = applyAttrs(element, this.#group, attrs.group);
+
+    // the paths are re-created when the edge stops `updating` or its interaction width toggles:
+    // start from scratch with new elements
+    void wrapper.updating;
+    const path = element.querySelector(':scope > path.ember-flow__edge-path');
+    const interaction = element.querySelector(':scope > path.ember-flow__edge-interaction');
+    if (path !== this.#pathElement) [this.#pathElement, this.#path] = [path, null];
+    if (interaction !== this.#interactionElement) [this.#interactionElement, this.#interaction] = [interaction, null];
+    if (path && attrs.path) this.#path = applyAttrs(path, this.#path, attrs.path);
+    if (interaction && attrs.interaction) this.#interaction = applyAttrs(interaction, this.#interaction, attrs.interaction);
+  }
 }
