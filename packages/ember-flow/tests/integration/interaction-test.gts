@@ -1,0 +1,165 @@
+import { module, test } from 'qunit';
+import { setupRenderingTest } from 'ember-qunit';
+import { click, render, settled, waitUntil } from '@ember/test-helpers';
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import {
+  EmberFlow,
+  useEmberFlow,
+  useNodeConnections,
+  useNodesData,
+  type Edge,
+  type EdgeChangeset,
+  type Node,
+  type NodeChangeset,
+  type NodeProps,
+} from '#src/index.ts';
+import type { FlowStore } from '#src/store/flow-store.ts';
+import 'ember-flow/style.css';
+
+const measured = () =>
+  waitUntil(() => [...document.querySelectorAll<HTMLElement>('.ember-flow__node')].every((n) => n.style.visibility === 'visible'));
+
+class Controlled {
+  @tracked nodes: Node[];
+  @tracked edges: Edge[];
+  nodeChanges: NodeChangeset<Node>[] = [];
+  constructor(nodes: Node[], edges: Edge[] = []) {
+    this.nodes = nodes;
+    this.edges = edges;
+  }
+  onNodesChange = (changes: NodeChangeset<Node>) => {
+    this.nodeChanges.push(changes);
+    this.nodes = changes.applyTo(this.nodes);
+  };
+  onEdgesChange = (changes: EdgeChangeset<Edge>) => {
+    this.edges = changes.applyTo(this.edges);
+  };
+}
+
+module('Integration | interaction', function (hooks) {
+  setupRenderingTest(hooks);
+
+  hooks.beforeEach(function () {
+    const testing = document.querySelector<HTMLElement>('#ember-testing')!;
+    testing.style.width = '800px';
+    testing.style.height = '600px';
+  });
+
+  test('clicking a node selects it, a pane click clears the selection', async function (assert) {
+    const state = new Controlled([
+      { id: 'a', position: { x: 0, y: 0 }, data: { label: 'A' } },
+      { id: 'b', position: { x: 200, y: 0 }, data: { label: 'B' } },
+    ]);
+    // nodeDragThreshold > 0: the click handler (not XYDrag's mousedown) selects
+    await render(
+      <template>
+        <EmberFlow
+          @nodes={{state.nodes}}
+          @onNodesChange={{state.onNodesChange}}
+          @nodeDragThreshold={{5}}
+        />
+      </template>,
+    );
+    await measured();
+
+    await click('.ember-flow__node[data-id="a"]');
+    assert.dom('.ember-flow__node[data-id="a"]').hasClass('selected');
+    assert.true(state.nodes.find((n) => n.id === 'a')?.selected, 'the change reached the controlled nodes');
+
+    await click('.ember-flow__node[data-id="b"]');
+    assert.dom('.ember-flow__node[data-id="a"]').doesNotHaveClass('selected', 'single selection replaces');
+    assert.dom('.ember-flow__node[data-id="b"]').hasClass('selected');
+
+    await click('.ember-flow__pane');
+    assert.dom('.ember-flow__node.selected').doesNotExist();
+  });
+
+  test('the delete key removes the selected node and its edges', async function (assert) {
+    const state = new Controlled(
+      [
+        { id: 'a', position: { x: 0, y: 0 }, data: { label: 'A' }, selected: true },
+        { id: 'b', position: { x: 0, y: 100 }, data: { label: 'B' } },
+      ],
+      [{ id: 'a-b', source: 'a', target: 'b' }],
+    );
+    let deleted: { nodes: Node[]; edges: Edge[] } | undefined;
+    const onDelete = (params: { nodes: Node[]; edges: Edge[] }) => (deleted = params);
+    await render(
+      <template>
+        <EmberFlow
+          @nodes={{state.nodes}}
+          @edges={{state.edges}}
+          @onNodesChange={{state.onNodesChange}}
+          @onEdgesChange={{state.onEdgesChange}}
+          @onDelete={{onDelete}}
+        />
+      </template>,
+    );
+    await measured();
+
+    // a native event: test-helpers' triggerKeyEvent does not set what the key matcher reads
+    const pane = document.querySelector('.ember-flow__pane')!;
+    pane.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', code: 'Backspace', bubbles: true }));
+    pane.dispatchEvent(new KeyboardEvent('keyup', { key: 'Backspace', code: 'Backspace', bubbles: true }));
+    await waitUntil(() => state.nodes.length === 1);
+    await settled();
+
+    assert.deepEqual(
+      state.nodes.map((n) => n.id),
+      ['b'],
+    );
+    assert.strictEqual(state.edges.length, 0, 'connected edge removed too');
+    assert.deepEqual(deleted?.nodes.map((n) => n.id), ['a']);
+    assert.dom('.ember-flow__node[data-id="a"]').doesNotExist();
+  });
+
+  test('setNodes on a controlled flow emits add/replace/remove changes', async function (assert) {
+    const state = new Controlled([{ id: 'a', position: { x: 0, y: 0 }, data: { label: 'A' } }]);
+    let flow!: FlowStore;
+    const capture = (instance: FlowStore) => {
+      flow = instance;
+    };
+    await render(
+      <template>
+        <EmberFlow @nodes={{state.nodes}} @onNodesChange={{state.onNodesChange}} as |f|>
+          {{capture f}}
+        </EmberFlow>
+      </template>,
+    );
+    await measured();
+    state.nodeChanges = [];
+
+    flow.addNodes({ id: 'b', position: { x: 0, y: 100 }, data: { label: 'B' } });
+    flow.updateNodeData('a', { label: 'A2' });
+    await settled();
+
+    const types = state.nodeChanges.flatMap((c) => c.toArray().map((change) => change.type));
+    assert.deepEqual(types, ['add', 'replace']);
+    assert.dom('.ember-flow__node[data-id="a"]').hasText('A2');
+    assert.dom('.ember-flow__node[data-id="b"]').exists();
+  });
+
+  test('hooks resolve the flow from inside a custom node', async function (assert) {
+    class Probe extends Component<{ Args: NodeProps }> {
+      flow = useEmberFlow(this);
+      connections = useNodeConnections(this, { handleType: 'target' });
+      data = useNodesData(this, 'a');
+
+      get summary() {
+        return `${this.flow.id}|${this.connections.current.length}|${String(this.data.current?.data.label)}`;
+      }
+
+      <template><span class="probe">{{this.summary}}</span></template>
+    }
+    const nodes: Node[] = [
+      { id: 'a', position: { x: 0, y: 0 }, data: { label: 'A' } },
+      { id: 'p', type: 'probe', position: { x: 0, y: 100 }, data: {} },
+    ];
+    const edges: Edge[] = [{ id: 'a-p', source: 'a', target: 'p' }];
+    const nodeTypes = { probe: Probe };
+    await render(<template><EmberFlow @id="hooks" @nodes={{nodes}} @edges={{edges}} @nodeTypes={{nodeTypes}} /></template>);
+    await measured();
+    assert.dom('.probe').hasText('hooks|1|A');
+  });
+});

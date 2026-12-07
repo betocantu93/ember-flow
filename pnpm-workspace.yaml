@@ -1,5 +1,6 @@
 packages:
   - packages/ember-flow
+  - packages/system
   - examples/*
   - docs
   - tests/playwright
@@ -16,3 +17,8 @@ autoInstallPeers: false
 # we want true isolation,
 # if a dependency is not declared, we want an error
 resolvePeersFromWorkspaceRoot: false
+
+# The vendored specs run against @xyflow/system built from the same pinned upstream commit
+# (packages/system). Workspace-only: the published ember-flow resolves @xyflow/system from npm.
+overrides:
+  '@xyflow/system': 'workspace:*'

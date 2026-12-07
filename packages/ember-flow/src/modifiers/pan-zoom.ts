@@ -46,7 +46,9 @@ export default class PanZoomModifier extends Modifier<Signature> {
       onPaneContextMenu: (event) => store.emit('onPaneContextMenu', event),
       onTransformChange: (transform) => {
         store.transform = transform;
-        store.emit('onViewportChange', { x: transform[0], y: transform[1], zoom: transform[2] });
+        const viewport = { x: transform[0], y: transform[1], zoom: transform[2] };
+        store.emit('onViewportChange', viewport);
+        store.notifyViewport('change', viewport);
       },
       connectionInProgress: store.connection.inProgress,
       lib: 'ember',
@@ -68,6 +70,7 @@ export default class PanZoomModifier extends Modifier<Signature> {
         if (event) store.userMovedViewport = true;
         store.emit('onMoveStart', { event, viewport });
         store.emit('onViewportChangeStart', viewport);
+        store.notifyViewport('start', viewport);
       },
       onPanZoom: (event, viewport) => {
         store.emit('onMove', { event, viewport });
@@ -75,6 +78,7 @@ export default class PanZoomModifier extends Modifier<Signature> {
       onPanZoomEnd: (event, viewport) => {
         store.emit('onMoveEnd', { event, viewport });
         store.emit('onViewportChangeEnd', viewport);
+        store.notifyViewport('end', viewport);
       },
     });
     this.#instance = instance;

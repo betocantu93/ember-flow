@@ -23,6 +23,10 @@ import type {
   OnError,
   PanZoomInstance,
   OnBeforeDeleteBase,
+  Connection,
+  FinalConnectionState,
+  HandleType,
+  OnConnectStartParams,
 } from '@xyflow/system';
 import type { ComponentLike } from '@glint/template';
 
@@ -204,36 +208,88 @@ export interface EmberFlowOptions<NodeType extends Node = Node, EdgeType extends
   reconnectRadius?: number;
   onBeforeDelete?: OnBeforeDeleteBase<NodeType, EdgeType>;
 
-  // events
+  // events: Vue Flow's payload shapes (one object argument), React Flow's callback names
   onNodesChange?: (changes: NodeChangeset<NodeType>) => void;
   onEdgesChange?: (changes: EdgeChangeset<EdgeType>) => void;
+  /** Managed mode: the new array after the store applied its own changes. */
   onNodesUpdate?: (nodes: NodeType[]) => void;
   onEdgesUpdate?: (edges: EdgeType[]) => void;
   onConnect?: OnConnect;
   onError?: OnError;
   onInit?: (instance: unknown) => void;
+  onNodesInitialized?: (nodes: NodeType[]) => void;
+
   onMoveStart?: (event: ViewportEvent) => void;
   onMove?: (event: ViewportEvent) => void;
   onMoveEnd?: (event: ViewportEvent) => void;
+  onViewportChangeStart?: (viewport: Viewport) => void;
   onViewportChange?: (viewport: Viewport) => void;
+  onViewportChangeEnd?: (viewport: Viewport) => void;
+
   onPaneClick?: (event: MouseEvent) => void;
   onPaneContextMenu?: (event: MouseEvent) => void;
-  onNodesInitialized?: (nodes: NodeType[]) => void;
-  onViewportChangeStart?: (viewport: Viewport) => void;
-  onViewportChangeEnd?: (viewport: Viewport) => void;
-  onNodeClick?: (event: { event: MouseEvent; node: NodeType }) => void;
-  onNodeDragStart?: (...args: any[]) => void;
-  onNodeDrag?: (...args: any[]) => void;
-  onNodeDragStop?: (...args: any[]) => void;
-  onEdgeClick?: (event: { event: MouseEvent; edge: EdgeType }) => void;
-  onConnectStart?: (...args: any[]) => void;
-  onConnectEnd?: (...args: any[]) => void;
-  onClickConnectStart?: (...args: any[]) => void;
-  onClickConnectEnd?: (...args: any[]) => void;
-  onSelectionChange?: (...args: any[]) => void;
-  onReconnect?: (...args: any[]) => void;
-  onReconnectStart?: (...args: any[]) => void;
-  onReconnectEnd?: (...args: any[]) => void;
+  onPaneScroll?: (event: WheelEvent) => void;
+  onPaneMouseEnter?: (event: PointerEvent) => void;
+  onPaneMouseMove?: (event: PointerEvent) => void;
+  onPaneMouseLeave?: (event: PointerEvent) => void;
+
+  onNodeClick?: (event: NodeMouseEvent<NodeType>) => void;
+  onNodeDoubleClick?: (event: NodeMouseEvent<NodeType>) => void;
+  onNodeContextMenu?: (event: NodeMouseEvent<NodeType>) => void;
+  onNodeMouseEnter?: (event: NodeMouseEvent<NodeType>) => void;
+  onNodeMouseMove?: (event: NodeMouseEvent<NodeType>) => void;
+  onNodeMouseLeave?: (event: NodeMouseEvent<NodeType>) => void;
+  onNodeDragStart?: (event: NodeDragEvent<NodeType>) => void;
+  onNodeDrag?: (event: NodeDragEvent<NodeType>) => void;
+  onNodeDragStop?: (event: NodeDragEvent<NodeType>) => void;
+
+  onSelectionStart?: (event: PointerEvent) => void;
+  onSelectionEnd?: (event: PointerEvent) => void;
+  onSelectionChange?: (params: { nodes: NodeType[]; edges: EdgeType[] }) => void;
+  onSelectionDragStart?: (event: NodeDragEvent<NodeType>) => void;
+  onSelectionDrag?: (event: NodeDragEvent<NodeType>) => void;
+  onSelectionDragStop?: (event: NodeDragEvent<NodeType>) => void;
+  onSelectionContextMenu?: (event: { event: MouseEvent; nodes: NodeType[] }) => void;
+
+  onNodesDelete?: (nodes: NodeType[]) => void;
+  onEdgesDelete?: (edges: EdgeType[]) => void;
+  onDelete?: (params: { nodes: NodeType[]; edges: EdgeType[] }) => void;
+
+  onEdgeClick?: (event: EdgeMouseEvent<EdgeType>) => void;
+  onEdgeDoubleClick?: (event: EdgeMouseEvent<EdgeType>) => void;
+  onEdgeContextMenu?: (event: EdgeMouseEvent<EdgeType>) => void;
+  onEdgeMouseEnter?: (event: EdgeMouseEvent<EdgeType>) => void;
+  onEdgeMouseMove?: (event: EdgeMouseEvent<EdgeType>) => void;
+  onEdgeMouseLeave?: (event: EdgeMouseEvent<EdgeType>) => void;
+
+  onConnectStart?: (params: { event?: MouseEvent | TouchEvent } & OnConnectStartParams) => void;
+  onConnectEnd?: (params: { event?: MouseEvent | TouchEvent; connectionState: FinalConnectionState }) => void;
+  onClickConnectStart?: (params: { event?: MouseEvent | TouchEvent } & OnConnectStartParams) => void;
+  onClickConnectEnd?: (params: { event?: MouseEvent | TouchEvent; connectionState: FinalConnectionState }) => void;
+  onReconnect?: (params: { edge: EdgeType; connection: Connection }) => void;
+  onReconnectStart?: (params: { event: MouseEvent | TouchEvent; edge: EdgeType; handleType: HandleType }) => void;
+  onReconnectEnd?: (params: {
+    event: MouseEvent | TouchEvent;
+    edge: EdgeType;
+    handleType: HandleType;
+    connectionState: FinalConnectionState;
+  }) => void;
 }
 
 export type { PanZoomInstance };
+
+export interface NodeMouseEvent<NodeType extends Node = Node> {
+  event: MouseEvent;
+  node: NodeType;
+}
+
+export interface NodeDragEvent<NodeType extends Node = Node> {
+  event: MouseEvent | TouchEvent;
+  node: NodeType;
+  nodes: NodeType[];
+}
+
+export interface EdgeMouseEvent<EdgeType extends Edge = Edge> {
+  event: MouseEvent;
+  edge: EdgeType;
+}

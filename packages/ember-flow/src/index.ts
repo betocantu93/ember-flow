@@ -6,6 +6,28 @@ export { default as Handle } from './components/handle.gts';
 export { BaseEdge, BezierEdge, StraightEdge, StepEdge, SmoothStepEdge } from './edges/index.ts';
 export { setupEmberFlow } from './context.ts';
 export { FlowStore } from './store/flow-store.ts';
+export {
+  useConnection,
+  useEdge,
+  useEdgeId,
+  useEdges,
+  useEmberFlow,
+  useHandleConnections,
+  useInternalNode,
+  useKeyPress,
+  useNode,
+  useNodeConnections,
+  useNodeId,
+  useNodes,
+  useNodesData,
+  useNodesInitialized,
+  useOnSelectionChange,
+  useOnViewportChange,
+  useStore,
+  useUpdateNodeInternals,
+  useViewport,
+  type Box,
+} from './hooks.ts';
 
 export type * from './types.ts';
 export type { EmberFlowSignature } from './components/ember-flow.gts';

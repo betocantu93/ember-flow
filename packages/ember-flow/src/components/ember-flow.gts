@@ -3,6 +3,7 @@ import { cached } from '@glimmer/tracking';
 import { associateDestroyableChild, registerDestructor } from '@ember/destroyable';
 import { provide, STORE } from '../context.ts';
 import ZoomPane from '../container/zoom-pane.gts';
+import A11yDescriptions from './a11y-descriptions.gts';
 import CaptureDom from '../modifiers/capture-dom.ts';
 import SyncStore from '../modifiers/sync-store.ts';
 import { FlowStore } from '../store/flow-store.ts';
@@ -69,6 +70,7 @@ export default class EmberFlow<NodeType extends Node = Node, EdgeType extends Ed
       ...attributes
     >
       <ZoomPane @store={{this.internalStore}} />
+      <A11yDescriptions @store={{this.internalStore}} />
       {{yield this.store}}
     </div>
   </template>

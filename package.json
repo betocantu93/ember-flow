@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "pnpm --filter ember-flow build",
+    "build": "pnpm --filter @xyflow/system build && pnpm --filter ember-flow build",
     "dev": "concurrently \"pnpm --filter ember-flow start\" \"pnpm --filter ember-examples dev\" --names addon,examples --prefixColors auto",
     "lint": "pnpm --filter ember-flow lint && pnpm sync:e2e:check",
     "test": "pnpm --filter ember-flow test",

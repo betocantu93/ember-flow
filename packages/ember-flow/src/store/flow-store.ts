@@ -1,7 +1,23 @@
 import { tracked, cached } from '@glimmer/tracking';
 import { trackedMap } from '@ember/reactive/collections';
 import {
+  addChange,
   adoptUserNodes,
+  calculateNodePosition,
+  evaluateAbsolutePosition,
+  getConnectionsFromLookup,
+  getElementsToRemove,
+  getNodeDimensions,
+  getNodesBounds as getNodesBoundsSystem,
+  getOverlappingArea,
+  getSelectionChanges,
+  handleExpandParent,
+  isRectObject,
+  nodeToRect,
+  removeChange,
+  replaceChange,
+  selectionChange,
+  snapPosition,
   ConnectionLineType,
   ConnectionMode,
   defaultAriaLabelConfig,
@@ -30,9 +46,13 @@ import {
   type ConnectionState,
   type CoordinateExtent,
   type EdgeLookup,
+  type HandleBounds,
   type InternalNodeUpdate,
   type NodeLookup,
+  type NodeDragItem,
   type NodeOrigin,
+  type PositionChange,
+  type SelectionRect,
   type PanZoomInstance,
   type ParentLookup,
   type Rect,
@@ -174,7 +194,9 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   @tracked connection: ConnectionState<InternalNode<NodeType>> = initialConnection;
   @tracked nodesSelectionActive = false;
   @tracked userSelectionActive = false;
-  @tracked multiSelectionActive = false;
+  @tracked userSelectionRect: SelectionRect | null = null;
+  /** The handle a click connection started from (connectOnClick), until it ends or is cancelled. */
+  @tracked connectionClickStartHandle: HandleBounds | null = null;
   @tracked ariaLiveMessage = '';
 
   // ---- config (defaults from @xyflow/vue's store/state.ts, which matches React Flow) -------------
@@ -279,6 +301,17 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
       zoom: new KeyPressTracker(this.zoomActivationKeyCode),
       delete: new KeyPressTracker(this.deleteKeyCode, { actInsideInputWithModifier: false }),
     };
+    this.keys.delete.onChange((pressed) => {
+      if (!pressed) return;
+      // through deleteElements so `onBeforeDelete` can cancel, confirm or filter
+      void this.deleteElements({ nodes: this.getSelectedNodes(), edges: this.getSelectedEdges() });
+      this.nodesSelectionActive = false;
+    });
+  }
+
+  /** The multi-selection key (Meta on macOS, Control elsewhere) is held. */
+  get multiSelectionActive(): boolean {
+    return this.keys.multiSelection.pressed;
   }
 
   #syncKeyTrackers() {
@@ -377,6 +410,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     }
 
     this.syncLookups(updatedNodes);
+    this.#scheduleSelectionCheck();
 
     if (this.#fitViewQueued && this.nodesInitialized) {
       void this.#resolveFitView();
@@ -414,6 +448,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     if (updatedEdges.size) {
       this.connectionRev = ++this.#connectionRevCounter;
     }
+    this.#scheduleSelectionCheck();
   }
 
   /**
@@ -491,6 +526,65 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     this.callbacks['onEdgesUpdate']?.(next);
   }
 
+
+  // ============================================================================================
+  // Subscriptions (useOnViewportChange / useOnSelectionChange)
+  // ============================================================================================
+
+  #listeners = {
+    viewport: new Set<{ onStart?: (v: Viewport) => void; onChange?: (v: Viewport) => void; onEnd?: (v: Viewport) => void }>(),
+    selection: new Set<{ onChange: (params: { nodes: NodeType[]; edges: EdgeType[] }) => void }>(),
+  };
+
+  subscribe(kind: 'viewport', handlers: { onStart?: (v: Viewport) => void; onChange?: (v: Viewport) => void; onEnd?: (v: Viewport) => void }): () => void;
+  subscribe(kind: 'selection', handlers: { onChange: (params: { nodes: NodeType[]; edges: EdgeType[] }) => void }): () => void;
+  subscribe(kind: 'viewport' | 'selection', handlers: any): () => void {
+    const set = this.#listeners[kind] as Set<unknown>;
+    set.add(handlers);
+    if (kind === 'selection') this.#scheduleSelectionCheck(true);
+    return () => set.delete(handlers);
+  }
+
+  /** Called by the pan/zoom layer. */
+  notifyViewport(phase: 'start' | 'change' | 'end', viewport: Viewport) {
+    const name = phase === 'start' ? 'onStart' : phase === 'change' ? 'onChange' : 'onEnd';
+    for (const handlers of this.#listeners.viewport) handlers[name]?.(viewport);
+  }
+
+  #selectionKey: string | null = null;
+  #selectionCheckQueued = false;
+  #selectionForce = false;
+
+  /** React's SelectionListener: report when the set of selected nodes or edges changes. */
+  #scheduleSelectionCheck(force = false) {
+    this.#selectionForce ||= force;
+    if (this.#selectionCheckQueued) return;
+    this.#selectionCheckQueued = true;
+    queueMicrotask(() => {
+      this.#selectionCheckQueued = false;
+      const hasListeners = this.callbacks['onSelectionChange'] || this.#listeners.selection.size > 0;
+      if (!hasListeners) {
+        this.#selectionKey = null;
+        return;
+      }
+      const nodes: NodeType[] = [];
+      for (const node of this.systemNodeLookup.values()) {
+        if (node.selected) nodes.push(node.internals.userNode);
+      }
+      const edges: EdgeType[] = [];
+      for (const edge of this.systemEdgeLookup.values()) {
+        if (edge.selected) edges.push(edge);
+      }
+      const key = `${nodes.map((n) => n.id).join('\u0000')}\u0001${edges.map((e) => e.id).join('\u0000')}`;
+      if (key === this.#selectionKey && !this.#selectionForce) return;
+      this.#selectionKey = key;
+      this.#selectionForce = false;
+      const params = { nodes, edges };
+      this.callbacks['onSelectionChange']?.(params);
+      for (const handlers of this.#listeners.selection) handlers.onChange(params);
+    });
+  }
+
   // ============================================================================================
   // Measurement
   // ============================================================================================
@@ -559,37 +653,124 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     return Boolean(this.panZoom && this.width && this.height);
   }
 
-  getNode(id: string): NodeType | undefined {
-    return this.nodeLookup.get(id)?.internals.userNode;
-  }
+  getNode = (id: string): NodeType | undefined => this.nodeLookup.get(id)?.internals.userNode;
 
-  getInternalNode(id: string): InternalNode<NodeType> | undefined {
-    return this.nodeLookup.get(id);
-  }
+  getInternalNode = (id: string): InternalNode<NodeType> | undefined => this.nodeLookup.get(id);
 
-  getEdge(id: string): EdgeType | undefined {
-    return this.edgeLookup.get(id);
-  }
+  getEdge = (id: string): EdgeType | undefined => this.edgeLookup.get(id);
 
-  getNodes(): NodeType[] {
-    return this.nodes;
-  }
+  getNodes = (): NodeType[] => this.nodes;
 
-  getEdges(): EdgeType[] {
-    return this.edges;
-  }
+  getEdges = (): EdgeType[] => this.edges;
 
   // ============================================================================================
   // Instance actions (subset for M1; the rest lands with the milestones that need them)
   // ============================================================================================
 
+  /**
+   * React Flow semantics: managed flows take the new array; controlled flows receive the diff as
+   * `add` / `replace` / `remove` changes in `@onNodesChange`.
+   */
   setNodes = (nodes: NodeType[] | ((nodes: NodeType[]) => NodeType[])) => {
-    this.commitNodes(typeof nodes === 'function' ? nodes(this.nodes) : nodes);
+    const next = typeof nodes === 'function' ? nodes(this.nodes) : nodes;
+    if (this.nodesControlled) {
+      const changes = getElementsDiffChanges(next, this.systemNodeLookup);
+      this.triggerNodesChange(new NodeChangeset<NodeType>(changes as never));
+      return;
+    }
+    this.commitNodes(next);
+    this.callbacks['onNodesUpdate']?.(next);
   };
 
   setEdges = (edges: EdgeType[] | ((edges: EdgeType[]) => EdgeType[])) => {
-    this.commitEdges(typeof edges === 'function' ? edges(this.edges) : edges);
+    const next = typeof edges === 'function' ? edges(this.edges) : edges;
+    if (this.edgesControlled) {
+      const changes = getElementsDiffChanges(next, this.systemEdgeLookup);
+      this.triggerEdgesChange(new EdgeChangeset<EdgeType>(changes as never));
+      return;
+    }
+    this.commitEdges(next);
+    this.callbacks['onEdgesUpdate']?.(next);
   };
+
+  addNodes = (payload: NodeType | NodeType[]) => {
+    const newNodes = Array.isArray(payload) ? payload : [payload];
+    this.setNodes((nodes) => [...nodes, ...newNodes]);
+  };
+
+  addEdges = (payload: EdgeType | EdgeType[]) => {
+    const newEdges = Array.isArray(payload) ? payload : [payload];
+    this.setEdges((edges) => [...edges, ...newEdges]);
+  };
+
+  updateNode = (
+    id: string,
+    nodeUpdate: Partial<NodeType> | ((node: NodeType) => Partial<NodeType>),
+    options: { replace?: boolean } = { replace: false },
+  ) => {
+    this.setNodes((nodes) =>
+      nodes.map((node) => {
+        if (node.id !== id) return node;
+        const nextNode = typeof nodeUpdate === 'function' ? nodeUpdate(node) : nodeUpdate;
+        return options.replace && isNodeBase(nextNode) ? (nextNode as NodeType) : ({ ...node, ...nextNode } as NodeType);
+      }),
+    );
+  };
+
+  updateNodeData = (
+    id: string,
+    dataUpdate: Partial<NodeType['data']> | ((node: NodeType) => Partial<NodeType['data']>),
+    options: { replace?: boolean } = { replace: false },
+  ) => {
+    this.updateNode(
+      id,
+      (node) => {
+        const nextData = typeof dataUpdate === 'function' ? dataUpdate(node) : dataUpdate;
+        return options.replace
+          ? ({ ...node, data: nextData } as NodeType)
+          : ({ ...node, data: { ...node.data, ...nextData } } as NodeType);
+      },
+      options,
+    );
+  };
+
+  updateEdge = (
+    id: string,
+    edgeUpdate: Partial<EdgeType> | ((edge: EdgeType) => Partial<EdgeType>),
+    options: { replace?: boolean } = { replace: false },
+  ) => {
+    this.setEdges((edges) =>
+      edges.map((edge) => {
+        if (edge.id !== id) return edge;
+        const nextEdge = typeof edgeUpdate === 'function' ? edgeUpdate(edge) : edgeUpdate;
+        return options.replace && isEdgeBase(nextEdge) ? (nextEdge as EdgeType) : ({ ...edge, ...nextEdge } as EdgeType);
+      }),
+    );
+  };
+
+  updateEdgeData = (
+    id: string,
+    dataUpdate: Partial<NonNullable<EdgeType['data']>> | ((edge: EdgeType) => Partial<NonNullable<EdgeType['data']>>),
+    options: { replace?: boolean } = { replace: false },
+  ) => {
+    this.updateEdge(
+      id,
+      (edge) => {
+        const nextData = typeof dataUpdate === 'function' ? dataUpdate(edge) : dataUpdate;
+        return options.replace
+          ? ({ ...edge, data: nextData } as EdgeType)
+          : ({ ...edge, data: { ...edge.data, ...nextData } } as EdgeType);
+      },
+      options,
+    );
+  };
+
+  getNodeConnections = ({ type, handleId, nodeId }: { type?: 'source' | 'target'; handleId?: string | null; nodeId: string }) =>
+    getConnectionsFromLookup(this.connectionLookup, { nodeId, type, handleId });
+
+  /** @deprecated use `getNodeConnections` */
+  getHandleConnections = ({ type, id, nodeId }: { type: 'source' | 'target'; id?: string | null; nodeId: string }) =>
+    Array.from(this.connectionLookup.get(`${nodeId}-${type}${id ? `-${id}` : ''}`)?.values() ?? []);
 
   panBy = (delta: XYPosition) =>
     panBySystem({
@@ -731,6 +912,276 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     viewport: this.viewport,
   });
 
+
+  // ============================================================================================
+  // Selection (port of @xyflow/vue store/actions.ts)
+  // ============================================================================================
+
+  getSelectedNodes = (): NodeType[] => this.nodes.filter((node) => node.selected);
+
+  getSelectedEdges = (): EdgeType[] => this.edges.filter((edge) => edge.selected);
+
+  addSelectedNodes = (nodes: Array<{ id: string }>) => {
+    const nodeChanges = new NodeChangeset<NodeType>();
+    if (this.multiSelectionActive) {
+      for (const node of nodes) nodeChanges.add(selectionChange(node.id, true));
+      this.triggerNodesChange(nodeChanges);
+      return;
+    }
+    const edgeChanges = new EdgeChangeset<EdgeType>();
+    nodeChanges.add(getSelectionChanges(this.systemNodeLookup, new Set(nodes.map((n) => n.id))));
+    edgeChanges.add(getSelectionChanges(this.systemEdgeLookup));
+    this.triggerNodesChange(nodeChanges);
+    this.triggerEdgesChange(edgeChanges);
+  };
+
+  addSelectedEdges = (edges: Array<{ id: string }>) => {
+    const edgeChanges = new EdgeChangeset<EdgeType>();
+    if (this.multiSelectionActive) {
+      for (const edge of edges) edgeChanges.add(selectionChange(edge.id, true));
+      this.triggerEdgesChange(edgeChanges);
+      return;
+    }
+    const nodeChanges = new NodeChangeset<NodeType>();
+    nodeChanges.add(getSelectionChanges(this.systemNodeLookup, new Set()));
+    edgeChanges.add(getSelectionChanges(this.systemEdgeLookup, new Set(edges.map((e) => e.id))));
+    this.triggerEdgesChange(edgeChanges);
+    this.triggerNodesChange(nodeChanges);
+  };
+
+  removeSelectedNodes = (nodes?: Array<{ id: string; selected?: boolean }>) => {
+    const changes = new NodeChangeset<NodeType>();
+    for (const node of nodes ?? this.nodes) {
+      if (node.selected) changes.add(selectionChange(node.id, false));
+    }
+    this.triggerNodesChange(changes);
+  };
+
+  removeSelectedEdges = (edges?: Array<{ id: string; selected?: boolean }>) => {
+    const changes = new EdgeChangeset<EdgeType>();
+    for (const edge of edges ?? this.edges) {
+      if (edge.selected) changes.add(selectionChange(edge.id, false));
+    }
+    this.triggerEdgesChange(changes);
+  };
+
+  /** Clears the selection; keeps it while `elementsSelectable` is off (xyflow/react #5217). */
+  resetSelectedElements = () => {
+    if (!this.elementsSelectable) return;
+    this.removeSelectedNodes();
+    this.removeSelectedEdges();
+  };
+
+  /** Click / Enter / Escape on a node (port of @xyflow/vue utils/node.ts handleNodeClick). */
+  handleNodeClick(id: string, unselect = false, nodeElement?: HTMLElement | null) {
+    const node = this.systemNodeLookup.get(id);
+    if (!node) return;
+    this.nodesSelectionActive = false;
+    if (!node.selected) {
+      this.addSelectedNodes([node]);
+    } else if (unselect || this.multiSelectionActive) {
+      this.removeSelectedNodes([node]);
+      queueMicrotask(() => nodeElement?.blur());
+    }
+  }
+
+  // ============================================================================================
+  // Positions
+  // ============================================================================================
+
+  /** Drag results (and keyboard moves) become position changes; `changed` carries new positions. */
+  updateNodePositions = (dragItems: Iterable<NodeDragItem | InternalNode<NodeType>>, changed = true, dragging = false) => {
+    const changes = new NodeChangeset<NodeType>();
+    const parentExpandChildren: { id: string; parentId: string; rect: Rect }[] = [];
+
+    for (const item of dragItems) {
+      const lookupNode = this.systemNodeLookup.get(item.id);
+      const expandParentId = lookupNode?.expandParent ? lookupNode.parentId : undefined;
+      const change: PositionChange = {
+        id: item.id,
+        type: 'position',
+        dragging,
+        positionAbsolute: item.internals.positionAbsolute,
+      };
+
+      if (changed) {
+        change.position = item.position;
+        if (expandParentId) {
+          change.position = { x: Math.max(0, item.position.x), y: Math.max(0, item.position.y) };
+          parentExpandChildren.push({
+            id: item.id,
+            parentId: expandParentId,
+            rect: {
+              ...item.internals.positionAbsolute,
+              width: item.measured?.width ?? 0,
+              height: item.measured?.height ?? 0,
+            },
+          });
+        }
+      }
+      changes.add(change);
+    }
+
+    if (parentExpandChildren.length > 0) {
+      changes.add(
+        handleExpandParent(parentExpandChildren, this.systemNodeLookup, this.systemParentLookup, this.nodeOrigin) as never,
+      );
+    }
+
+    this.triggerNodesChange(changes);
+  };
+
+  /** Arrow-key move of the selected nodes: 5px (20 with shift), or one grid cell when snapping. */
+  moveSelectedNodes = (direction: XYPosition, isShiftPressed = false): Map<string, NodeDragItem> => {
+    const xVelo = this.snapToGrid ? this.snapGrid[0] : 5;
+    const yVelo = this.snapToGrid ? this.snapGrid[1] : 5;
+    const factor = isShiftPressed ? 4 : 1;
+    const dx = direction.x * xVelo * factor;
+    const dy = direction.y * yVelo * factor;
+
+    const updates = new Map<string, NodeDragItem>();
+    for (const node of this.getSelectedNodes()) {
+      if (!(node.draggable || (this.nodesDraggable && typeof node.draggable === 'undefined'))) continue;
+      const internal = this.systemNodeLookup.get(node.id);
+      if (!internal) continue;
+
+      let nextPosition = {
+        x: internal.internals.positionAbsolute.x + dx,
+        y: internal.internals.positionAbsolute.y + dy,
+      };
+      if (this.snapToGrid) nextPosition = snapPosition(nextPosition, this.snapGrid);
+
+      const { position, positionAbsolute } = calculateNodePosition({
+        nodeId: node.id,
+        nextPosition,
+        nodeLookup: this.systemNodeLookup,
+        nodeExtent: this.nodeExtent,
+        nodeOrigin: this.nodeOrigin,
+      });
+
+      updates.set(node.id, {
+        id: node.id,
+        position,
+        distance: { x: direction.x, y: direction.y },
+        measured: getNodeDimensions(internal),
+        internals: { positionAbsolute },
+      });
+    }
+
+    this.updateNodePositions(updates.values(), true, false);
+    return updates;
+  };
+
+  // ============================================================================================
+  // Removing
+  // ============================================================================================
+
+  deleteElements = async ({
+    nodes = [],
+    edges = [],
+  }: {
+    nodes?: Array<Partial<NodeType> & { id: string }>;
+    edges?: Array<Partial<EdgeType> & { id: string }>;
+  }) => {
+    const { nodes: matchingNodes, edges: matchingEdges } = await getElementsToRemove<NodeType, EdgeType>({
+      nodesToRemove: nodes,
+      edgesToRemove: edges,
+      nodes: this.nodes,
+      edges: this.edges,
+      onBeforeDelete: this.onBeforeDelete as never,
+    });
+
+    if (matchingEdges.length) {
+      this.emit('onEdgesDelete', matchingEdges);
+      const changes = new EdgeChangeset<EdgeType>();
+      for (const edge of matchingEdges) changes.add(removeChange(edge.id));
+      this.triggerEdgesChange(changes);
+    }
+    if (matchingNodes.length) {
+      this.emit('onNodesDelete', matchingNodes);
+      const changes = new NodeChangeset<NodeType>();
+      for (const node of matchingNodes) changes.add(removeChange(node.id));
+      this.triggerNodesChange(changes);
+    }
+    if (matchingNodes.length || matchingEdges.length) {
+      this.emit('onDelete', { nodes: matchingNodes, edges: matchingEdges });
+    }
+
+    return { deletedNodes: matchingNodes, deletedEdges: matchingEdges };
+  };
+
+  // ============================================================================================
+  // Geometry helpers (React Flow's useReactFlow surface)
+  // ============================================================================================
+
+  getNodesBounds = (nodes: Array<NodeType | InternalNode<NodeType> | string>) =>
+    getNodesBoundsSystem(nodes as never, { nodeLookup: this.systemNodeLookup as never, nodeOrigin: this.nodeOrigin });
+
+  /** Port of React Flow's useReactFlow `getNodeRect`. */
+  #getNodeRect(node: NodeType | { id: string }): Rect | null {
+    const nodeToUse = (isNodeBase(node) ? node : this.systemNodeLookup.get(node.id)) as NodeType | undefined;
+    if (!nodeToUse) return null;
+    const position = nodeToUse.parentId
+      ? evaluateAbsolutePosition(
+          nodeToUse.position,
+          nodeToUse.measured,
+          nodeToUse.parentId,
+          this.systemNodeLookup,
+          this.nodeOrigin,
+        )
+      : nodeToUse.position;
+    const nodeWithPosition = {
+      ...nodeToUse,
+      position,
+      width: nodeToUse.measured?.width ?? nodeToUse.width,
+      height: nodeToUse.measured?.height ?? nodeToUse.height,
+    };
+    return nodeToRect(nodeWithPosition, nodeToUse.parentId ? undefined : this.nodeOrigin);
+  }
+
+  /**
+   * Partial: the two nodes/areas intersect partially. A node contained in the other (or the other
+   * way round) counts as fully intersecting.
+   */
+  getIntersectingNodes = (nodeOrRect: NodeType | { id: string } | Rect, partially = true, nodes?: NodeType[]) => {
+    const isRect = isRectObject(nodeOrRect);
+    const nodeRect = isRect ? (nodeOrRect as Rect) : this.#getNodeRect(nodeOrRect as { id: string });
+    const hasNodesOption = nodes !== undefined;
+    if (!nodeRect) return [];
+
+    return (nodes || this.nodes).filter((n) => {
+      const internalNode = this.systemNodeLookup.get(n.id);
+      if (
+        internalNode &&
+        !isRect &&
+        (n.id === (nodeOrRect as { id: string }).id || !internalNode.internals.positionAbsolute)
+      ) {
+        return false;
+      }
+      const currNodeRect = nodeToRect(hasNodesOption ? n : internalNode!, this.nodeOrigin);
+      const overlappingArea = getOverlappingArea(currNodeRect, nodeRect);
+      const partiallyVisible = partially && overlappingArea > 0;
+      return (
+        partiallyVisible ||
+        overlappingArea >= currNodeRect.width * currNodeRect.height ||
+        overlappingArea >= nodeRect.width * nodeRect.height
+      );
+    });
+  };
+
+  isNodeIntersecting = (nodeOrRect: NodeType | { id: string } | Rect, area: Rect, partially = true) => {
+    const isRect = isRectObject(nodeOrRect);
+    const nodeRect = isRect ? (nodeOrRect as Rect) : this.#getNodeRect(nodeOrRect as { id: string });
+    if (!nodeRect) return false;
+    const overlappingArea = getOverlappingArea(nodeRect, area);
+    const partiallyVisible = partially && overlappingArea > 0;
+    return (
+      partiallyVisible ||
+      overlappingArea >= area.width * area.height ||
+      overlappingArea >= nodeRect.width * nodeRect.height
+    );
+  };
+
   // ============================================================================================
   // Errors and events
   // ============================================================================================
@@ -756,6 +1207,27 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
 
 // `errorMessages` is re-exported for apps that want system's wording
 export { errorMessages };
+
+
+/** Port of React Flow's utils/changes.ts `getElementsDiffChanges`. */
+function getElementsDiffChanges(items: Array<{ id: string }>, lookup: Map<string, any>): unknown[] {
+  const changes: unknown[] = [];
+  const itemsLookup = new Map(items.map((item) => [item.id, item]));
+  for (const item of items) {
+    const lookupItem = lookup.get(item.id);
+    const storeItem = lookupItem?.internals?.userNode ?? lookupItem;
+    if (storeItem !== undefined && storeItem !== item) {
+      changes.push(replaceChange({ ...item }));
+    }
+    if (storeItem === undefined) {
+      changes.push(addChange({ ...item }));
+    }
+  }
+  for (const [id] of lookup) {
+    if (itemsLookup.get(id) === undefined) changes.push(removeChange(id));
+  }
+  return changes;
+}
 
 function stableIds<T extends { id: string }>(items: T[], prev: string[], save: (ids: string[]) => void) {
   if (prev.length === items.length) {

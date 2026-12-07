@@ -121,16 +121,7 @@
     "version": 2,
     "type": "addon",
     "main": "addon-main.cjs",
-    "app-js": {
-      "./components/ember-flow.js": "./dist/_app_/components/ember-flow.js",
-      "./components/handle.js": "./dist/_app_/components/handle.js",
-      "./modifiers/capture-dom.js": "./dist/_app_/modifiers/capture-dom.js",
-      "./modifiers/fit-view-on-init.js": "./dist/_app_/modifiers/fit-view-on-init.js",
-      "./modifiers/observe-node.js": "./dist/_app_/modifiers/observe-node.js",
-      "./modifiers/pan-zoom.js": "./dist/_app_/modifiers/pan-zoom.js",
-      "./modifiers/resize-observer.js": "./dist/_app_/modifiers/resize-observer.js",
-      "./modifiers/sync-store.js": "./dist/_app_/modifiers/sync-store.js"
-    }
+    "app-js": {}
   },
   "sideEffects": [
     "*.css",

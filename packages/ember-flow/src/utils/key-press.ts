@@ -158,10 +158,19 @@ export class KeyPressTracker {
     this.#setPressed(this.#keyFilter === true);
   };
 
+  #listeners = new Set<(pressed: boolean) => void>();
+
+  /** Called with the new value whenever `pressed` flips (outside of rendering: from key events). */
+  onChange(listener: (pressed: boolean) => void): () => void {
+    this.#listeners.add(listener);
+    return () => this.#listeners.delete(listener);
+  }
+
   #setPressed(value: boolean) {
     if (this.#pressed !== value) {
       this.#pressed = value;
       this.pressed = value;
+      for (const listener of this.#listeners) listener(value);
     }
   }
 }

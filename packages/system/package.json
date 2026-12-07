@@ -1,0 +1,37 @@
+{
+  "name": "@xyflow/system",
+  "version": "1.0.1",
+  "private": true,
+  "description": "@xyflow/system built from the source vendored at the pinned xyflow commit (tests/playwright/UPSTREAM.json). Workspace-only: the published ember-flow depends on @xyflow/system from npm.",
+  "type": "module",
+  "files": ["dist", "src"],
+  "types": "dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "license": "MIT",
+  "scripts": {
+    "build": "tsdown"
+  },
+  "dependencies": {
+    "@types/d3-drag": "^3.0.7",
+    "@types/d3-interpolate": "^3.0.4",
+    "@types/d3-selection": "^3.0.11",
+    "@types/d3-transition": "^3.0.9",
+    "@types/d3-zoom": "^3.0.8",
+    "d3-drag": "^3.0.0",
+    "d3-interpolate": "^3.0.1",
+    "d3-selection": "^3.0.0",
+    "d3-zoom": "^3.0.0"
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.7",
+    "typescript": "^5.9.3"
+  }
+}
