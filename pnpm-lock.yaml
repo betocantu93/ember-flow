@@ -7,13 +7,95 @@ settings:
 importers:
 
   .:
+    devDependencies:
+      '@xyflow/system':
+        specifier: ^1.0.1
+        version: 1.0.1
+      concurrently:
+        specifier: ^10.0.7
+        version: 10.1.0
+
+  examples/ember:
+    dependencies:
+      ember-flow:
+        specifier: workspace:*
+        version: link:../../packages/ember-flow
+    devDependencies:
+      '@babel/core':
+        specifier: ^8.1.3
+        version: 8.1.5
+      '@babel/plugin-transform-typescript':
+        specifier: ^8.1.3
+        version: 8.1.5(@babel/core@8.1.5)
+      '@babel/runtime':
+        specifier: ^8.1.3
+        version: 8.1.5
+      '@ember/app-tsconfig':
+        specifier: ^2.1.0
+        version: 2.1.0
+      '@embroider/core':
+        specifier: ^4.6.10
+        version: 4.6.11(@glint/template@1.11.2)
+      '@embroider/macros':
+        specifier: ^1.21.4
+        version: 1.21.4(@babel/core@8.1.5)(@glint/template@1.11.2)
+      '@embroider/vite':
+        specifier: ^1.8.1
+        version: 1.8.3(@babel/core@8.1.5)(@embroider/core@4.6.11(@glint/template@1.11.2))(@glint/template@1.11.2)(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@glimmer/component':
+        specifier: ^2.2.1
+        version: 2.2.1
+      '@glimmer/tracking':
+        specifier: ^1.1.2
+        version: 1.1.2
+      '@glint/ember-tsc':
+        specifier: ^1.14.4
+        version: 1.14.5(ember-source@7.4.2(@glimmer/component@2.2.1))(typescript@6.0.3)
+      '@glint/template':
+        specifier: ^1.11.1
+        version: 1.11.2
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.2.0(@babel/core@8.1.5)(rollup@4.70.0)
+      '@xyflow/system':
+        specifier: ^1.0.1
+        version: 1.0.1
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.2
+        version: 4.0.2
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@8.1.5)
+      ember-source:
+        specifier: ^7.4.1
+        version: 7.4.2(@glimmer/component@2.2.1)
+      ember-strict-application-resolver:
+        specifier: ^0.1.1
+        version: 0.1.1(@babel/core@8.1.5)
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.3.8
+        version: 8.4.1(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+
+  packages/ember-flow:
     dependencies:
       '@embroider/addon-shim':
         specifier: ^1.11.0
         version: 1.11.0
+      '@xyflow/system':
+        specifier: ^1.0.1
+        version: 1.0.1
       decorator-transforms:
         specifier: ^2.4.0
         version: 2.4.0(@babel/core@8.1.5)
+      ember-modifier:
+        specifier: ^4.3.0
+        version: 4.3.0(@babel/core@8.1.5)
+      ember-provide-consume-context:
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@8.1.5)(@ember/test-helpers@5.8.1(@babel/core@8.1.5))(@glimmer/component@2.2.1)(@glint/template@1.11.2)(ember-source@7.4.2(@glimmer/component@2.2.1))
     devDependencies:
       '@babel/core':
         specifier: ^8.1.3
@@ -53,7 +135,7 @@ importers:
         version: 1.21.4(@babel/core@8.1.5)(@glint/template@1.11.2)
       '@embroider/vite':
         specifier: ^1.8.1
-        version: 1.8.3(@babel/core@8.1.5)(@embroider/core@4.6.11(@glint/template@1.11.2))(@glint/template@1.11.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 1.8.3(@babel/core@8.1.5)(@embroider/core@4.6.11(@glint/template@1.11.2))(@glint/template@1.11.2)(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0))
@@ -75,12 +157,18 @@ importers:
       '@types/qunit':
         specifier: ^2.19.14
         version: 2.19.14
+      autoprefixer:
+        specifier: ^10.7.1
+        version: 10.7.1(postcss@8.5.34)
       babel-plugin-ember-template-compilation:
         specifier: ^4.0.2
         version: 4.0.2
       concurrently:
         specifier: ^10.0.7
         version: 10.1.0
+      cssnano:
+        specifier: ^10.0.1
+        version: 10.0.1(postcss@8.5.34)
       ember-page-title:
         specifier: ^9.1.0
         version: 9.1.0
@@ -111,6 +199,21 @@ importers:
       globals:
         specifier: ^17.14.0
         version: 17.15.0
+      postcss:
+        specifier: ^8.5.34
+        version: 8.5.34
+      postcss-combine-duplicated-selectors:
+        specifier: ^11.0.0
+        version: 11.0.0(postcss@8.5.34)
+      postcss-import:
+        specifier: ^17.0.1
+        version: 17.0.1(postcss@8.5.34)
+      postcss-nested:
+        specifier: ^9.0.1
+        version: 9.0.1(postcss@8.5.34)
+      postcss-rename:
+        specifier: ^0.8.2
+        version: 0.8.2
       prettier:
         specifier: ^3.10.1
         version: 3.10.2
@@ -140,7 +243,22 @@ importers:
         version: 8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       vite:
         specifier: ^8.3.8
-        version: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+        version: 8.4.1(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+
+  tests/playwright:
+    devDependencies:
+      '@playwright/test':
+        specifier: ^1.65.1
+        version: 1.65.2
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
+      '@xyflow/system':
+        specifier: ^1.0.1
+        version: 1.0.1
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
 
 packages:
 
@@ -807,6 +925,10 @@ packages:
     engines: {node: '>=0.1.95'}
     hasBin: true
 
+  '@colordx/core@7.5.0':
+    resolution: {integrity: sha512-RikRlLV2j5QR6Jj5NrJn/CxqZzuWgfya/OuDLng7ZG/ZYQ73drvDGjE0ad8oNk/02/E3W8kQv0hL5LjIK2H0/g==}
+    engines: {node: '>=18'}
+
   '@csstools/color-helpers@5.1.0':
     resolution: {integrity: sha512-S11EXWJyy0Mz5SYvRmY8nJYTFFd1LCNV+7cXyAgQtOOuzb4EsgfqDufL+9esx72/eLhsRdGZwaldu/h+E4t4BA==}
     engines: {node: '>=18'}
@@ -834,6 +956,10 @@ packages:
   '@csstools/css-tokenizer@3.0.4':
     resolution: {integrity: sha512-Vd/9EVDiu6PPJt9yAh6roZP6El1xHrdvIVGjyBsHR0RYwNHgL7FJPyIIW4fANJNG6FtyZfvlRPpFI4ZM/lubvw==}
     engines: {node: '>=18'}
+
+  '@csstools/css-tokenizer@4.0.3':
+    resolution: {integrity: sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA==}
+    engines: {node: '>=20.19.0'}
 
   '@ember-data/rfc395-data@0.0.4':
     resolution: {integrity: sha512-tGRdvgC9/QMQSuSuJV45xoyhI0Pzjm7A9o/MVVA3HakXIImJbbzx/k/6dO9CUEQXIyS2y0fW6C1XaYOG7rY0FQ==}
@@ -958,6 +1084,12 @@ packages:
 
   '@glimmer/syntax@0.97.0':
     resolution: {integrity: sha512-uDUqlAxU40eJHJjMUR6ffdpDp6W53gNvS9YZNrBbf77sUL5xUFsBAaReB3FuyVPbwRg09p5rviioUJ8nyg7BBA==}
+
+  '@glimmer/tracking@1.1.2':
+    resolution: {integrity: sha512-cyV32zsHh+CnftuRX84ALZpd2rpbDrhLhJnTXn9W//QpqdRZ5rdMsxSY9fOsj0CKEc706tmEU299oNnDc0d7tA==}
+
+  '@glimmer/validator@0.44.0':
+    resolution: {integrity: sha512-i01plR0EgFVz69GDrEuFgq1NheIjZcyTy3c7q+w7d096ddPVeVcRzU3LKaqCfovvLJ+6lJx40j45ecycASUUyw==}
 
   '@glint/ember-tsc@1.14.5':
     resolution: {integrity: sha512-e4MAHnN+sYVSFxqEuYhYgoXnqy3d/iTrED1zucVL5CnM1tVhtyjkLuLqbCIumBKyUq6at2yWIh4RjVpE8efMYQ==}
@@ -1183,6 +1315,11 @@ packages:
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
+
+  '@playwright/test@1.65.2':
+    resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@publint/pack@0.1.7':
     resolution: {integrity: sha512-4EDEmvxWtgsCnnVeBvtFIFZtUhPPt1+bA9JrSwU4Sa//6oKtzCSlGGXYJr44OD9aGISymbieJ4mCKHUygUDU+g==}
@@ -1466,6 +1603,24 @@ packages:
   '@types/cors@2.8.19':
     resolution: {integrity: sha512-mFNylyeyqN93lfe/9CSxOGREz8cpzAhH+E93xJ4xWQf62V8sQ/24reV2nyzUWM6H6Xji+GGHpkbLe7pVoUEskg==}
 
+  '@types/d3-color@3.1.3':
+    resolution: {integrity: sha512-iO90scth9WAbmgv7ogoq57O9YpKmFBbmoEoCHDB2xMBY0+/KVrqAaCDyCE16dUspeOvIxFFRI+0sEtqDqy2b4A==}
+
+  '@types/d3-drag@3.0.7':
+    resolution: {integrity: sha512-HE3jVKlzU9AaMazNufooRJ5ZpWmLIoc90A37WU2JMmeq28w1FQqCZswHZ3xR+SuxYftzHq6WU6KJHvqxKzTxxQ==}
+
+  '@types/d3-interpolate@3.0.4':
+    resolution: {integrity: sha512-mgLPETlrpVV1YRJIglr4Ez47g7Yxjl1lj7YKsiMCb27VJH9W8NVM6Bb9d8kkpG/uAQS5AmbA48q2IAolKKo1MA==}
+
+  '@types/d3-selection@3.0.14':
+    resolution: {integrity: sha512-MNPlh+N6rSlRKvFXYpjof2vI5jplJcKrupkztVPbILLXHGTuP1UruCpAwEFZcfDuV4WBy86dENp6tEhQcfwSEg==}
+
+  '@types/d3-transition@3.0.9':
+    resolution: {integrity: sha512-uZS5shfxzO3rGlu0cC3bjmMFKsXv+SmZZcgp0KD22ts4uGXp5EVYGzu/0YdwZeKmddhcAccYtREJKkPfXkZuCg==}
+
+  '@types/d3-zoom@3.0.9':
+    resolution: {integrity: sha512-0sE1406XBYJGiqD3AusTl9ZqC//2mIXix51tbom25gDCA8ri4xnSZg28CaSE8Srl6FClqABUKfsn0qghgdepMA==}
+
   '@types/esrecurse@4.3.1':
     resolution: {integrity: sha512-xJBAbDifo5hpffDBuHl0Y8ywswbiAp/Wi7Y/GtAgSlZyIABppyurxVueOPE8LUQOxdlgi6Zqce7uoEpqNTeiUw==}
 
@@ -1484,8 +1639,8 @@ packages:
   '@types/minimatch@3.0.5':
     resolution: {integrity: sha512-Klz949h02Gz2uZCMGwDUSDS1YBlTdDDgbWHi+81l29tQALUtvz4rAYi5uoVhE5Lagoq6DeqAUlbrHvW/mXDgdQ==}
 
-  '@types/node@26.6.11':
-    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+  '@types/node@22.20.7':
+    resolution: {integrity: sha512-F/Mcc4pD3YwXQCG50hb8BjB5RmrOere6hge7n2XHf0V8tpkZOVEjwYv9Ql7n0MpMn8Bv7+q12P9w6UHsBm0Sfw==}
 
   '@types/qunit@2.19.14':
     resolution: {integrity: sha512-ou2RMtwyDnW1btrMnDMZeL6V5/yRRbuHKrRC6y8IuzDljjVzw6wPCVFb8p4qJD0NkUkf3BdZeJJIBzjK1BUUDQ==}
@@ -1709,6 +1864,10 @@ packages:
     resolution: {integrity: sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A==}
     engines: {node: '>=14.6'}
 
+  '@xyflow/system@1.0.1':
+    resolution: {integrity: sha512-0vMyv9EbnV9lNe15USaIbBxJVuLF2awbzZNT+foIOd59Mpc2rw04oaozoms1TaSetTa376aHl7mJ/YNKqIoqJA==}
+    engines: {node: '>=20'}
+
   accepts@1.3.8:
     resolution: {integrity: sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw==}
     engines: {node: '>= 0.6'}
@@ -1819,6 +1978,13 @@ packages:
   at-least-node@1.0.0:
     resolution: {integrity: sha512-+q/t7Ekv1EDY2l6Gda6LLiX14rU9TV20Wa3ofeQmwPFZbOMo9DXrLbOjFaaclkXKWidIaopwAObQDqwWtGUjqg==}
     engines: {node: '>= 4.0.0'}
+
+  autoprefixer@10.7.1:
+    resolution: {integrity: sha512-31gytPEDUG/d6BMWYKP32EyyLmA0fxcR1sRuLsaOXrxq4qNVFcRLx9SUuWRqqoNzpynlxcyDHvCuOMjnWNJ9mQ==}
+    engines: {node: ^10 || ^12 || >=14}
+    hasBin: true
+    peerDependencies:
+      postcss: ^8.1.0
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -2361,9 +2527,53 @@ packages:
     resolution: {integrity: sha512-X7sjQzceUhu1u7Y/ylrRZFU2FS6LRiFVp6rKLPg23y3x3c3DOKAwuXGDp+PAGjh6CSnCjYeAul8pcT8bAl+lSA==}
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0}
 
+  cssnano@10.0.1:
+    resolution: {integrity: sha512-DQme3LsWE8PlaM4pyNY4XeCtRTLBSm1I82ovKUPcZHtsnHYbgxvxgGm187J+tyTj7j0zoWCOKClvJR/ugMu2MQ==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0}
+    peerDependencies:
+      postcss: ^8.5.34
+
   cssstyle@4.6.0:
     resolution: {integrity: sha512-2z+rWdzbbSZv6/rhtvzvqeZQHrBaqgogqt85sqFNbabZOuFbCVFb8kPeEtZjiKkbrm395irpNKiYeFeLiQnFPg==}
     engines: {node: '>=18'}
+
+  d3-color@3.1.1:
+    resolution: {integrity: sha512-lfab8x0Bj0UO7SNsY8dZSbNIA6ipbkE3X0NG9nqjCu6CfCHZseuDnOSJY7hidKrjpP++i1M2qT+FlAdPKYRilA==}
+    engines: {node: '>=12'}
+
+  d3-dispatch@3.0.2:
+    resolution: {integrity: sha512-sAzH4Y4nsLo8eSqw5jKiZt+LU2wZmL/qS+OkxQGjhwazB/D7TY34R/QK1eshfGr7cZEKymKZ/Haem7m+lu98Sg==}
+    engines: {node: '>=12'}
+
+  d3-drag@3.0.1:
+    resolution: {integrity: sha512-OWeoayCq8J69hUIjvL+Mb6Q6Oaj/fyHV5XaXByEUAG+JUjIfTGDnk3qGpcXrD3VmQ3BSV96fcbM6fqq7C0tbPA==}
+    engines: {node: '>=12'}
+
+  d3-ease@3.0.2:
+    resolution: {integrity: sha512-B5znKqRmKROAN4oHWQ50W/qisVjA9GXh2WMsVKdFVp4DxWmcrOsweqgUOUVsv5th96kwaZlokU6SlV4J3gak1w==}
+    engines: {node: '>=12'}
+
+  d3-interpolate@3.0.2:
+    resolution: {integrity: sha512-IRzGU62DtxhvsnSTWMQIdnoZ6gA+BCWwBon1EJI6SjoN595799b6z/QRBzXfFhE8iupUPp3042yBNo0STPqnzQ==}
+    engines: {node: '>=12'}
+
+  d3-selection@3.0.1:
+    resolution: {integrity: sha512-ODSf35vqCrlCfp7hrm0eZjvOosSXSYLjqvIlhMBV9q9VOx7EBJG6pc+uXBswEZNJgCGJ+qnKYcWutbZDIxe/Xg==}
+    engines: {node: '>=12'}
+
+  d3-timer@3.0.2:
+    resolution: {integrity: sha512-1Il1aliroVSErrv5aulRBxAY+7+DnaoLIWGd1C6SsBTWDeobWiP/V69vwb8vT6abR1kKwaNe1196pmaQ1fK90A==}
+    engines: {node: '>=12'}
+
+  d3-transition@3.0.2:
+    resolution: {integrity: sha512-RcjCsdFgyFoDB+QXLC5m60ZkTN0k9zH+ovoLlTdJnDS1AbfbcuowiM4pCKSTOclNibS4f4J4cbv2m7O7y8NTOQ==}
+    engines: {node: '>=12'}
+    peerDependencies:
+      d3-selection: 2 - 3
+
+  d3-zoom@3.0.1:
+    resolution: {integrity: sha512-kfjD3BDQu/FOatpZ6JdMSyIoDwTxIpI29ySTI2J5ZlDaH1WbuJGQJ2Q9oJkWTEZEW98j6idezoomSD3Cn2zwiw==}
+    engines: {node: '>=12'}
 
   data-urls@5.0.0:
     resolution: {integrity: sha512-ZYP5VBHshaDAiVZxjbRVcFJpc+4xGgT0bK3vzy1HLN8jTO975HEbuYzZJcHoQEY5K1a0z8YayJkyVETa08eNTg==}
@@ -2504,8 +2714,18 @@ packages:
   ember-estree@0.9.0:
     resolution: {integrity: sha512-CExL0d6FbbffZaQkD0+zA5PaIgle3fbpzapuLVQ+QZfI2KLalnhuof0e85Zvfy/fh8+q9liw7dqUhQX4gibMBA==}
 
+  ember-modifier@4.3.0:
+    resolution: {integrity: sha512-O0rirSLQbGg0VJ/NqoQ4uN1bh2iAekZC/Ykma+FkjCM2ofrO38u+d8n3+AK6uVWeMJmogGX2KL+Is5fofoInJg==}
+
   ember-page-title@9.1.0:
     resolution: {integrity: sha512-+zBVORfzjnF8eNZ2kesVAV9+LaqIOvFDRK102c7jhpgM1oi3kbKRVh33+fRmF3tOFnWXwxbSiRfOgHS4rpMw+Q==}
+
+  ember-provide-consume-context@0.10.0:
+    resolution: {integrity: sha512-u8tp6wwYX1Kt+r7sAHo7JRx4f0kHf0gqeKDBsBgiOWZzkImIFbXk2VYyD1WwACqCSTqa5v9I+TNlDDBsoXnSbQ==}
+    peerDependencies:
+      '@ember/test-helpers': ^2.9.1 || ^3.0.0 || ^4.0.0 || >= 5.0.0
+      '@glimmer/component': '>= 1.1.2 || >= 2.0.0'
+      ember-source: ^4.8.0 || ^5.0.0 || >= 6.0.0
 
   ember-qunit@9.2.1:
     resolution: {integrity: sha512-aZfX6A6092b1bTL6g+dj4gQT0a75YPli3/HBcTaS7AcGCqj/j2CU3FfPIz/ZZkeAe8oVGedttR1FB3Bs6LTEGw==}
@@ -2872,6 +3092,9 @@ packages:
   forwarded@0.2.0:
     resolution: {integrity: sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow==}
     engines: {node: '>= 0.6'}
+
+  fraction.js@5.3.4:
+    resolution: {integrity: sha512-1X1NTtiJphryn/uLQz3whtY6jK3fTqoE3ohKs0tT+Ujr1W59oopxmoEh7Lu5p6vBaPbgoM0bzveAW4Qi5RyWDQ==}
 
   fresh@2.0.0:
     resolution: {integrity: sha512-Rx/WycZ60HOaqLKAi6cHRKKI7zxWbJ31MhntmtwMoaTeF7XFH9hhBp8vITaMidfljRQ6eYWCKkaTK+ykVJHP2A==}
@@ -3818,6 +4041,51 @@ packages:
     resolution: {integrity: sha512-nDywThFk1i4BQK4twPQ6TA4RT8bDY96yeuCVBWL3ePARCiEKDRSrNGbFIgUJpLp+XeIR65v8ra7WuJOFUBtkMA==}
     engines: {node: '>=8'}
 
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  postcss-calc@11.3.0:
+    resolution: {integrity: sha512-DjOpy9au57PK8MXPrjDbGIVjO6VN4CGy4ADzPGi1vEJ0XOpJ/MxoCB5FRgQ3Hnv58oobpBZtERS/qwQVT3WPWQ==}
+    engines: {node: ^22.22.3 || ^24.15 || >=26.0}
+    peerDependencies:
+      postcss: ^8.5.30
+
+  postcss-combine-duplicated-selectors@11.0.0:
+    resolution: {integrity: sha512-vUMUhOJZzC/tDhjF7mLB3/HK/dod6BnTXCYwABRlwZ5pzNfBSjr88fv3DS+nHbYjkEzBBv0yyvNeOSA9Jxxg3g==}
+    engines: {node: '>=24'}
+    peerDependencies:
+      postcss: ^8.1.0
+
+  postcss-import@17.0.1:
+    resolution: {integrity: sha512-lthLZRa+sMc/xo+lG7TMUvOviwP9ngR0VULnvfXTyOE3JIc0mFrbjcubI6Jx52X+B3IKt9yfp6wwVWE768JezA==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      postcss: ^8.0.0
+
+  postcss-nested@9.0.1:
+    resolution: {integrity: sha512-FfeEbUMZ9nhld7AUMA32mGKstuXpQoDNj60v722j6+vH06H2kfuGhjmYdxDlkslx8H9+GrR7/cvlfS1zsuBscw==}
+    engines: {node: ^22.0.0 || ^24.0.0 || >= 26.0.0}
+    peerDependencies:
+      postcss: ^8.2.14
+
+  postcss-rename@0.8.2:
+    resolution: {integrity: sha512-6Py1bcQqOg2IWZAcnmvPLzjTEAmHZVbE1ttwCVtL+VqId27ykDKi7qzESNsEZmZ5cTGab5J5O9grpKpU7udvXg==}
+    engines: {node: '>=20.0.0'}
+
+  postcss-selector-parser@7.2.1:
+    resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
+    engines: {node: '>=4'}
+
+  postcss-value-parser@4.2.0:
+    resolution: {integrity: sha512-1NNCs6uurfkVbeXG4S8JFT9t19m45ICnif8zWLd5oPSZ50QnwMfK+H3jv408d4jw/7Bttv5axS5IiHoLaVNHeQ==}
+
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
@@ -3909,6 +4177,9 @@ packages:
   raw-body@3.0.2:
     resolution: {integrity: sha512-K5zQjDllxWkf7Z5xJdV0/B0WTNqx6vxG70zJE4N0kBs4LovmEYWJzQGxC9bS9RAKu3bgM40lrd5zoLJ12MQ5BA==}
     engines: {node: '>= 0.10'}
+
+  read-cache@1.0.2:
+    resolution: {integrity: sha512-/peqiBB/n07gQGLsWaHho3WfvUyRscw0gYTsEFMhrIe/nWLkYaf5SbKYjGYqtRV3aPwykJgF2VEMo1ac4bnsGA==}
 
   readable-stream@1.0.34:
     resolution: {integrity: sha512-ok1qVCJuRkNmvebYikljxJA/UEsKwLl2nI1OmaqAu4/UE+h0wKCHok4XkL/gvi39OacXvw59RJUOFUkDib2rHg==}
@@ -4455,8 +4726,8 @@ packages:
   underscore@1.13.8:
     resolution: {integrity: sha512-DXtD3ZtEQzc7M8m4cXotyHR+FAS18C64asBYY5vqZexfYryNNnDc02W4hKg3rdQuqOYas1jkseX0+nZXjTXnvQ==}
 
-  undici-types@8.9.0:
-    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
+  undici-types@6.21.0:
+    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
 
   unicode-canonical-property-names-ecmascript@2.0.1:
     resolution: {integrity: sha512-dA8WbNeb2a6oQzAQ55YlT5vQAWGV9WXOsi3SskE3bcCdM0P4SDd+24zS/OCacdRq5BkdsRj9q3Pg6YyQoxIGqg==}
@@ -6229,6 +6500,8 @@ snapshots:
       exec-sh: 0.3.6
       minimist: 1.2.8
 
+  '@colordx/core@7.5.0': {}
+
   '@csstools/color-helpers@5.1.0': {}
 
   '@csstools/css-calc@2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)':
@@ -6248,6 +6521,8 @@ snapshots:
       '@csstools/css-tokenizer': 3.0.4
 
   '@csstools/css-tokenizer@3.0.4': {}
+
+  '@csstools/css-tokenizer@4.0.3': {}
 
   '@ember-data/rfc395-data@0.0.4': {}
 
@@ -6437,7 +6712,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@embroider/vite@1.8.3(@babel/core@8.1.5)(@embroider/core@4.6.11(@glint/template@1.11.2))(@glint/template@1.11.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@embroider/vite@1.8.3(@babel/core@8.1.5)(@embroider/core@4.6.11(@glint/template@1.11.2))(@glint/template@1.11.2)(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@embroider/core': 4.6.11(@glint/template@1.11.2)
       '@embroider/macros': 1.21.4(@babel/core@8.1.5)(@glint/template@1.11.2)
@@ -6453,7 +6728,7 @@ snapshots:
       jsdom: 25.0.1
       send: 1.2.1
       terser: 5.51.4
-      vite: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.1(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     optionalDependencies:
       '@babel/core': 8.1.5
     transitivePeerDependencies:
@@ -6522,6 +6797,13 @@ snapshots:
   '@glimmer/syntax@0.97.0':
     dependencies:
       simple-html-tokenizer: 1.0.0
+
+  '@glimmer/tracking@1.1.2':
+    dependencies:
+      '@glimmer/env': 0.1.7
+      '@glimmer/validator': 0.44.0
+
+  '@glimmer/validator@0.44.0': {}
 
   '@glint/ember-tsc@1.14.5(ember-source@7.4.2(@glimmer/component@2.2.1))(typescript@5.9.3)':
     dependencies:
@@ -6742,6 +7024,10 @@ snapshots:
   '@pkgjs/parseargs@0.11.0':
     optional: true
 
+  '@playwright/test@1.65.2':
+    dependencies:
+      playwright: 1.65.2
+
   '@publint/pack@0.1.7':
     dependencies:
       tinyexec: 1.5.1
@@ -6918,7 +7204,28 @@ snapshots:
 
   '@types/cors@2.8.19':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 22.20.7
+
+  '@types/d3-color@3.1.3': {}
+
+  '@types/d3-drag@3.0.7':
+    dependencies:
+      '@types/d3-selection': 3.0.14
+
+  '@types/d3-interpolate@3.0.4':
+    dependencies:
+      '@types/d3-color': 3.1.3
+
+  '@types/d3-selection@3.0.14': {}
+
+  '@types/d3-transition@3.0.9':
+    dependencies:
+      '@types/d3-selection': 3.0.14
+
+  '@types/d3-zoom@3.0.9':
+    dependencies:
+      '@types/d3-interpolate': 3.0.4
+      '@types/d3-selection': 3.0.14
 
   '@types/esrecurse@4.3.1': {}
 
@@ -6932,9 +7239,9 @@ snapshots:
 
   '@types/minimatch@3.0.5': {}
 
-  '@types/node@26.6.11':
+  '@types/node@22.20.7':
     dependencies:
-      undici-types: 8.9.0
+      undici-types: 6.21.0
 
   '@types/qunit@2.19.14': {}
 
@@ -6942,7 +7249,7 @@ snapshots:
 
   '@types/ws@8.18.2':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 22.20.7
 
   '@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)':
     dependencies:
@@ -7212,6 +7519,18 @@ snapshots:
 
   '@xmldom/xmldom@0.9.12': {}
 
+  '@xyflow/system@1.0.1':
+    dependencies:
+      '@types/d3-drag': 3.0.7
+      '@types/d3-interpolate': 3.0.4
+      '@types/d3-selection': 3.0.14
+      '@types/d3-transition': 3.0.9
+      '@types/d3-zoom': 3.0.9
+      d3-drag: 3.0.1
+      d3-interpolate: 3.0.2
+      d3-selection: 3.0.1
+      d3-zoom: 3.0.1
+
   accepts@1.3.8:
     dependencies:
       mime-types: 2.1.35
@@ -7319,6 +7638,15 @@ snapshots:
   asynckit@0.4.0: {}
 
   at-least-node@1.0.0: {}
+
+  autoprefixer@10.7.1(postcss@8.5.34):
+    dependencies:
+      browserslist: 4.29.6
+      caniuse-lite: 1.0.30001830
+      fraction.js: 5.3.4
+      picocolors: 1.1.1
+      postcss: 8.5.34
+      postcss-value-parser: 4.2.0
 
   axobject-query@4.1.0: {}
 
@@ -7893,10 +8221,55 @@ snapshots:
       mdn-data: 2.27.1
       source-map-js: 1.3.0
 
+  cssnano@10.0.1(postcss@8.5.34):
+    dependencies:
+      '@colordx/core': 7.5.0
+      '@csstools/css-tokenizer': 4.0.3
+      browserslist: 4.29.6
+      caniuse-lite: 1.0.30001830
+      postcss: 8.5.34
+      postcss-calc: 11.3.0(postcss@8.5.34)
+
   cssstyle@4.6.0:
     dependencies:
       '@asamuzakjp/css-color': 3.2.0
       rrweb-cssom: 0.8.0
+
+  d3-color@3.1.1: {}
+
+  d3-dispatch@3.0.2: {}
+
+  d3-drag@3.0.1:
+    dependencies:
+      d3-dispatch: 3.0.2
+      d3-selection: 3.0.1
+
+  d3-ease@3.0.2: {}
+
+  d3-interpolate@3.0.2:
+    dependencies:
+      d3-color: 3.1.1
+
+  d3-selection@3.0.1: {}
+
+  d3-timer@3.0.2: {}
+
+  d3-transition@3.0.2(d3-selection@3.0.1):
+    dependencies:
+      d3-color: 3.1.1
+      d3-dispatch: 3.0.2
+      d3-ease: 3.0.2
+      d3-interpolate: 3.0.2
+      d3-selection: 3.0.1
+      d3-timer: 3.0.2
+
+  d3-zoom@3.0.1:
+    dependencies:
+      d3-dispatch: 3.0.2
+      d3-drag: 3.0.1
+      d3-interpolate: 3.0.2
+      d3-selection: 3.0.1
+      d3-transition: 3.0.2(d3-selection@3.0.1)
 
   data-urls@5.0.0:
     dependencies:
@@ -8095,10 +8468,29 @@ snapshots:
       content-tag: 4.3.0
       oxc-parser: 0.130.0
 
+  ember-modifier@4.3.0(@babel/core@8.1.5):
+    dependencies:
+      '@embroider/addon-shim': 1.11.0
+      decorator-transforms: 2.4.0(@babel/core@8.1.5)
+    transitivePeerDependencies:
+      - '@babel/core'
+
   ember-page-title@9.1.0:
     dependencies:
       '@embroider/addon-shim': 1.11.0
       '@simple-dom/document': 1.4.0
+
+  ember-provide-consume-context@0.10.0(@babel/core@8.1.5)(@ember/test-helpers@5.8.1(@babel/core@8.1.5))(@glimmer/component@2.2.1)(@glint/template@1.11.2)(ember-source@7.4.2(@glimmer/component@2.2.1)):
+    dependencies:
+      '@ember/test-helpers': 5.8.1(@babel/core@8.1.5)
+      '@embroider/addon-shim': 1.11.0
+      '@embroider/macros': 1.21.4(@babel/core@8.1.5)(@glint/template@1.11.2)
+      '@glimmer/component': 2.2.1
+      ember-source: 7.4.2(@glimmer/component@2.2.1)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@glint/template'
+      - supports-color
 
   ember-qunit@9.2.1(@ember/test-helpers@5.8.1(@babel/core@8.1.5))(qunit@3.0.0):
     dependencies:
@@ -8168,7 +8560,7 @@ snapshots:
   engine.io@6.6.13:
     dependencies:
       '@types/cors': 2.8.19
-      '@types/node': 26.6.11
+      '@types/node': 22.20.7
       '@types/ws': 8.18.2
       accepts: 1.3.8
       cookie: 0.7.2
@@ -8592,6 +8984,8 @@ snapshots:
       mime-types: 2.1.35
 
   forwarded@0.2.0: {}
+
+  fraction.js@5.3.4: {}
 
   fresh@2.0.0: {}
 
@@ -9523,6 +9917,46 @@ snapshots:
     dependencies:
       find-up: 3.0.0
 
+  playwright-core@1.65.2: {}
+
+  playwright@1.65.2:
+    dependencies:
+      playwright-core: 1.65.2
+
+  postcss-calc@11.3.0(postcss@8.5.34):
+    dependencies:
+      '@csstools/css-tokenizer': 4.0.3
+      postcss: 8.5.34
+
+  postcss-combine-duplicated-selectors@11.0.0(postcss@8.5.34):
+    dependencies:
+      postcss: 8.5.34
+      postcss-selector-parser: 7.2.1
+      postcss-value-parser: 4.2.0
+
+  postcss-import@17.0.1(postcss@8.5.34):
+    dependencies:
+      postcss: 8.5.34
+      postcss-value-parser: 4.2.0
+      read-cache: 1.0.2
+      resolve: 1.22.14
+
+  postcss-nested@9.0.1(postcss@8.5.34):
+    dependencies:
+      postcss: 8.5.34
+      postcss-selector-parser: 7.2.1
+
+  postcss-rename@0.8.2:
+    dependencies:
+      postcss-selector-parser: 7.2.1
+      postcss-value-parser: 4.2.0
+
+  postcss-selector-parser@7.2.1:
+    dependencies:
+      util-deprecate: 1.0.2
+
+  postcss-value-parser@4.2.0: {}
+
   postcss@8.5.34:
     dependencies:
       nanoid: 3.3.20
@@ -9613,6 +10047,8 @@ snapshots:
       http-errors: 2.0.1
       iconv-lite: 0.7.3
       unpipe: 1.0.0
+
+  read-cache@1.0.2: {}
 
   readable-stream@1.0.34:
     dependencies:
@@ -10320,7 +10756,7 @@ snapshots:
 
   underscore@1.13.8: {}
 
-  undici-types@8.9.0: {}
+  undici-types@6.21.0: {}
 
   unicode-canonical-property-names-ecmascript@2.0.1: {}
 
@@ -10387,7 +10823,7 @@ snapshots:
 
   verkit@0.5.0: {}
 
-  vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1):
+  vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -10395,7 +10831,7 @@ snapshots:
       rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 22.20.7
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0

@@ -1,0 +1,14 @@
+/* Structural styles only, for fully custom themes. Shipped as `ember-flow/base.css`. */
+@import '@xyflow/system/src/styles/init.css' layer(xyflow);
+@import '@xyflow/system/src/styles/base.css' layer(xyflow);
+@import '@xyflow/system/src/styles/node-resizer.css' layer(xyflow);
+
+@layer xyflow {
+  .ember-flow {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    z-index: 0;
+  }
+}

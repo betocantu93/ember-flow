@@ -19,7 +19,7 @@ Primary model: `packages/vue` (`@xyflow/vue` 2.0.3). Where Vue and React disagre
 | `onNodesChange` receives a `NodeChangeset` (`changes.applyTo(nodes)`), `applyNodeChanges` still exists | `packages/system/src/changes` |
 | `reconnect-edge.spec.ts` imports `../../../packages/system/src/utils/edges/general` (a path relative to the xyflow repo) | spec line 2 |
 | `playwright.shared.config.ts` starts the server with `pnpm --filter=${framework}-examples run dev --port ${port}` | file |
-| Docfy 0.14.3 (2026-10-13) ships `@docfy/ember-vite` for `@embroider/vite` with gjs demo generation; `@docfy/ember` peers `ember-source >= 6.5`. VitePress stable is 1.6.4, 2.0 still alpha (alpha.21, 2026-10-25) | `npm view` |
+| VitePress stable is 1.6.4, 2.0 still alpha (alpha.21, 2026-10-25). `renderComponent` is public in `@ember/renderer` | `npm view`, ember-source types |
 | `ember-flow` is unclaimed on npm | `npm view` 404 |
 
 ## 1. Repo layout
@@ -52,7 +52,7 @@ ember-flow/
 │       ├── app/router.ts         # /examples/* and /tests/generic/*path
 │       ├── app/examples/         # backgrounds, color-mode, shadow-dom, overview, ...
 │       └── app/generic-tests/    # <dir>/<name>.ts configs + components/, harness Flow.gts
-├── docs/                         # Docfy site (Ember app), see section 7
+├── docs/                         # VitePress site, live Ember demos via renderComponent (section 7)
 └── tests/
     └── playwright/
         ├── e2e/                  # vendored verbatim, never edited
@@ -344,23 +344,27 @@ Each milestone ends with: listed specs green in chromium locally, QUnit for the 
 
 | # | Scope | Specs that go green |
 |---|---|---|
-| **M0** Foundations | Monorepo move; `sync-xyflow-tests.mjs` + `UPSTREAM.json`; `examples/ember` app with router, harness shell and 13 configs ported as data; Playwright config; CSS pipeline producing `dist/style.css`; CI (lint, QUnit, e2e, `sync --check`). Spikes: S1 context library on 7.4.2 + strict resolver (R1); S2 `in-element` from inside `<svg>` to an HTML target (R3); S3 `ember-source` floor for `@ember/reactive/collections` (R4) | `reconnect-edge` (4). Also trivially: `connection-hooks`, `measurement-race`, `nodes-data-hooks` (all skipped) |
+| **M0** Foundations | Monorepo move; `sync-xyflow-tests.mjs` + `UPSTREAM.json`; `examples/ember` app with router, harness shell and 13 configs ported as data; Playwright config; CSS pipeline producing `dist/style.css`; CI (lint, QUnit, e2e, `sync --check`). Spikes: S1 context library on 7.4.2 + strict resolver (R1); S2 `in-element` from inside `<svg>` to an HTML target (R3); S3 `ember-source` floor for `@ember/reactive/collections` (R4); S4 a gjs component importing `ember-flow` mounted by `renderComponent` inside VitePress (R11) | `reconnect-edge` (4). Also trivially: `connection-hooks`, `measurement-race`, `nodes-data-hooks` (all skipped) |
 | **M1** Pane and viewport | `FlowStore` (state, sync modifier, key presses), `<EmberFlow>` shell, ZoomPane + `panZoom` modifier, Pane, Viewport, pane resize, viewport helpers with promise semantics, `@onMove*`, `@defaultViewport`, activation keys | `pane`: pan, scroll-zoom, minZoom, maxZoom, panOnScroll, initialViewport, activation keys (7 of 12) |
 | **M2** Nodes | commit layer + lookups, NodeRenderer, NodeWrapper, measurement, built-in node types, `<Handle>` (render + bounds only), `drag` modifier, click select, `selectNodesOnDrag`, auto-pan on drag, parent extent, fitView on init + queued fitView, a11y descriptions + aria-live + keyboard move, delete key, hidden/class/style, `useEmberFlow`, `useNodeId`, intersection helpers, color mode | `props`, `shadow-dom`, `intersection-origin`, `parent-extent-autopan`, `viewport`; `nodes`: selection-by-click, dragging, drag handle, auto-pan stop, keyboard, hidden/classes/styles; `pane` autoPanOnNodeDrag |
 | **M3** Edges | EdgeRenderer, EdgeWrapper, built-in edge types, `BaseEdge`, `EdgeText`, markers (`createMarkerIds`), z-index/elevation, edge select / multi-select / delete, `interactionWidth`, aria-label, `onlyRenderVisibleElements`, `<EdgeLabelRenderer>` | `edges` (17); `nodes` "deleting a node and its edges" |
 | **M4** Connections and selection | XYHandle drag-connect + click-connect, ConnectionLine (+ custom), `isValidConnection`, `connectionMode`, reconnect anchors, user marquee, `selectionOnDrag`, NodesSelection (+ its drag), multi-selection, touch pan vs selection | `click-connect` (6); `nodes` complete (20); `pane` complete (12) |
 | **M5** Plugins | `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `NodeResizer`, `EdgeToolbar`, `ViewportPortal`, Attribution | `background` (2), `node-toolbar` (2) -> **all 15 specs green** |
 | **M6** Hooks, provider, hardening | full hook table (2.3), `<EmberFlowProvider>`, `<FlowContext>`, `onSelectionChange`, `onBeforeDelete`, `onError` codes, QUnit ports of the three React-only specs, firefox + webkit green in CI, perf pass on the stress example (1k nodes drag at 60fps) | all specs x 3 browsers |
-| **M7** Docs | Docfy site (section 7), examples ported, deployed | none |
+| **M7** Docs | VitePress site (section 7), examples ported, deployed | none |
 | **M8** Release 0.1.0 | README, publint, try scenarios (6.8 LTS, 6.12 LTS, latest, beta, alpha), release-plan, npm publish, upstream PR proposing `ember` in the README/test matrix | none |
 
 Order inside a milestone: store action -> private component -> generic-test route -> spec. Do not start a milestone with red specs from the previous one.
 
 ## 7. Docs
 
-**Decision: Docfy** (`@docfy/core` + `@docfy/ember` + `@docfy/ember-vite` 0.14.3, plus `@docfy/plugin-shiki`). It is maintained (7 releases Aug-Oct 2026), has a first-party Vite/Embroider plugin, and the site is itself an Ember app, so live gjs demos are ordinary components importing `ember-flow` with no bridge. VitePress would need a Vue-to-Ember mount helper or iframes per demo, a second build of every example, and its 2.0 is still alpha; that is two toolchains to maintain for a worse demo experience.
+**Decision (user, 2026-12-07): VitePress 1.6 (stable) with live demos mounted through Ember's public `renderComponent` (`@ember/renderer`).** Supersedes the earlier Docfy proposal. `renderComponent` is a small public API: no Ember app, router or resolver is needed to show a component, so the "bridge" is one Vue component.
 
-Layout: `docs/` workspace app (Ember 7 + Vite + Docfy), deployed as a static build (GitHub Pages; Docfy `staticExport` on for `llms.txt`).
+- **`docs/`** workspace package: VitePress site. Its `vite` config adds `@embroider/vite`'s `ember()` plugin and the Babel template-compilation chain, scoped (`include`) to `docs/demos/**/*.{gjs,gts}`, so Vue keeps `.vue`/`.md` and Ember compiles only demo files.
+- **`<EmberDemo :component="..." />`** (`docs/.vitepress/theme/EmberDemo.vue`): on `onMounted`, `renderComponent(component, { into: el, owner })`; on `onBeforeUnmount`, the returned result's `destroy()`. Client-only (`<ClientOnly>`), since flows need `ResizeObserver`. The `owner` is one shared minimal owner created lazily (needed for services; `setupEmberFlow()` runs once there).
+- **Source display:** each demo is `docs/demos/<name>.gjs`; the page shows it live via `<EmberDemo>` and as highlighted source via VitePress's `<<< @/demos/<name>.gjs` snippet import, so shown code is the code that runs.
+- **Shared examples:** larger examples live once in `examples/ember/app/examples/<name>/` (Playwright-tested) and are imported by demos through the `ember-examples` workspace package.
+- **Deploy:** static `vitepress build`, GitHub Pages.
 
 | Section | Pages |
 |---|---|
@@ -369,7 +373,7 @@ Layout: `docs/` workspace app (Ember 7 + Vite + Docfy), deployed as a static bui
 | API reference | `<EmberFlow>` args (grouped as in reactflow.dev), components (one page each), hooks, `EmberFlowInstance`, utils re-exported from system, types |
 | Examples | Overview, custom node, custom edge, drag handle, validation, node toolbar, node resizer, sub-flows, drag and drop, save/restore, layouting (dagre), minimap, backgrounds, color mode, stress |
 
-Live examples: each example is a folder under `docs/examples/<name>/` holding `index.md` and a Docfy demo (`demo/*.md` with a gjs code block, rendered live next to its highlighted source). Larger examples live once in `examples/ember/app/examples/<name>/` and are imported by the docs demo through a workspace dependency on `ember-examples`, so the Playwright-tested example and the documented example are the same code. API tables are hand-written in v0.1; generating them from the `declarations/` output is a post-0.1 task.
+API tables are hand-written in v0.1; generating them from `declarations/` is post-0.1.
 
 ## 8. Risks and open questions
 
@@ -385,6 +389,7 @@ Live examples: each example is a folder under `docs/examples/<name>/` holding `i
 | R8 | Upstream specs change (new routes, new conditionals) | Sync is manual and pinned; the script prints the Vue example diff; a monthly scheduled CI job runs the sync against `main` and opens an issue on failure |
 | R9 | Shadow DOM: key listeners and `elementFromPoint` must use the flow's root node | Use system's `getHostForElement` (`utils/dom.ts`); covered by `shadow-dom.spec` and a QUnit test |
 | R10 | Firefox/webkit flakiness in gesture specs under Glimmer's async render | Store writes from pointer events are synchronous; DOM updates land in the same run loop. Specs already poll; investigate per failure rather than adding waits |
+| R11 | `@embroider/vite`'s `ember()` plugin assumes it runs in an Ember app/addon package; inside VitePress it may fight Vue's plugin or its resolver | Spike S4. Give `docs/package.json` the `ember-addon` v2 app metadata so the resolver accepts it and scope the plugin to `demos/`. Fallback: build demos as a v2 addon package (`docs/demos` with rollup, like `packages/ember-flow`) and import its compiled `dist/` from VitePress, which then needs no Ember plugin at all |
 
 Open questions (do not block M0-M2):
 

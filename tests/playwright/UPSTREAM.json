@@ -1,0 +1,25 @@
+{
+  "repo": "https://github.com/xyflow/xyflow.git",
+  "commit": "be5dc66a0918e1b8c0ab42cdf5b723eed4241036",
+  "date": "2026-12-07T12:48:01+01:00",
+  "files": {
+    "e2e/background.spec.ts": "035eb320f2ba3565d1e84f8706a1f2ba7a1dfac771565c97f34ee2c573b1be97",
+    "e2e/click-connect.spec.ts": "abb3b05b1043d26a9d20f9b44d9c650aa3b00a2b5320ba1bb61302ab53dc1f91",
+    "e2e/connection-hooks.spec.ts": "dd62ceed2cb092bb82945fc780fbaac2cf3897f109568b0841c8079e8c2068cb",
+    "e2e/constants.ts": "af8f9afe171622a4ea2f7b3b41d38203b486d8e481b442cae2330b981361d6f6",
+    "e2e/edges.spec.ts": "5f74f00f1ff535d468fb5cebabb68eb1df844c99dfa99a665bd8a7ec315880c5",
+    "e2e/intersection-origin.spec.ts": "4c78b3b34cd191ef13f3816c3d9b41e170c8625f9c03329882137ff97210df4f",
+    "e2e/measurement-race.spec.ts": "5d37e9516902f369452d632932cc76ef508e50535b12629059e0e6b45290dfb3",
+    "e2e/node-toolbar.spec.ts": "2592e941d38c78ac93e5f7cef9ef2f7d31fd168b8d8be2107b0afa6dd8f7ef26",
+    "e2e/nodes-data-hooks.spec.ts": "96c303c8610c1b930b8b7b9f23b6d8e42ba077dc55c12ac8ab5eee39235c7a0f",
+    "e2e/nodes.spec.ts": "67f3d02919572ec09996ccc8759b44b42f49a11b507f2ab642cf126aaa89434b",
+    "e2e/pane.spec.ts": "e4ab728e9305c4c31cdfc0e97a4ffc7a7033c11081f116cf9b3c39e1c3720189",
+    "e2e/parent-extent-autopan.spec.ts": "bb4aca78ccfc041c3f3b2cb925376a059aa4df9b59cd3fef5e082b8bd356a8c3",
+    "e2e/props.spec.ts": "46085199bd5d1097e8639f9adbbca5525e2e4f53245f7d38799e35cd477d9a2b",
+    "e2e/reconnect-edge.spec.ts": "eabddce41460ec4d7f53b4d1a43b4e41b0516d2f85117cf340c9a6385e8854b7",
+    "e2e/shadow-dom.spec.ts": "739d86bda905d9af13e5fb15707eec2fb953119bd13a34f801a176419b214407",
+    "e2e/utils.ts": "e308a24ddd3330dc098714273d5934ebddd48e7d5aca88e5f834f9fc10ccdad0",
+    "e2e/viewport.spec.ts": "1c349761e9e56dac7a16677878e5c0f0e3b99d05007f5930f7d29b50b2620dab",
+    "playwright.shared.config.ts": "ce0f4f5f254598b9a1bf46a86b114fedec590313cfc5037039c791dd0109cea5"
+  }
+}

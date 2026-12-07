@@ -1,3 +1,9 @@
+packages:
+  - packages/ember-flow
+  - examples/*
+  - docs
+  - tests/playwright
+
 allowBuilds:
   esbuild: false
 
