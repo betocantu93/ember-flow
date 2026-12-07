@@ -40,7 +40,7 @@ The **Status** column says what the current build does with each arg. Almost eve
 | Arg | Type | Default | Status |
 | --- | --- | --- | --- |
 | `@defaultViewport` | `Partial<Viewport>` | `{ x: 0, y: 0, zoom: 1 }` | works |
-| `@viewport` | `Viewport` | | initial value only; later changes are not applied (use `flow.setViewport`) |
+| `@viewport` | `Viewport` | | controlled viewport: later changes move the pane (pair with `@onViewportChange` to follow user pans) |
 | `@fitView` | `boolean` | `false` | works |
 | `@fitViewOptions` | `FitViewOptions` | | works |
 | `@minZoom` | `number` | `0.5` | works |
@@ -102,7 +102,6 @@ See [Interaction](/guide/interaction) and [Connections](/guide/connections).
 | Arg | Type | Default | Status |
 | --- | --- | --- | --- |
 | `@forceColorMode` | `"light" \| "dark"` | | works (adds the class to the root) |
-| `@colorMode` | `"light" \| "dark" \| "system"` | | stored; the theme follows a `.dark` ancestor, or `@forceColorMode` |
 | `@disableKeyboardA11y` | `boolean` | `false` | works |
 | `@ariaLabelConfig` | `Partial<AriaLabelConfig>` | xyflow's English labels | works |
 
@@ -140,7 +139,8 @@ Callbacks are args, not DOM events. Names follow React Flow. Payloads are one ob
 | `@onReconnect` | `{ event, edge, connection }` | works |
 | `@onReconnectEnd` | `{ event, edge, handleType, connectionState }` | works |
 | `@onError` | `(code, message)` | works (invalid and duplicate ids); without it, a warning is logged in development |
-| `@onInit`, `@onNodesInitialized` | | in the type, not called yet; use `@fitView`, or `useNodesInitialized` / `flow.nodesInitialized` |
+| `@onInit` | `(flow) => void` | once, when the viewport is ready; receives the flow instance (`getNodes`, `fitView`, `setViewport`, ...) |
+| `@onNodesInitialized` | `(nodes) => void` | each time all nodes go from unmeasured to measured |
 
 ## Other exports
 

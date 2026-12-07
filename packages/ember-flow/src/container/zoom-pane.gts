@@ -7,6 +7,7 @@ import Viewport from './viewport.gts';
 import PanZoom from '../modifiers/pan-zoom.ts';
 import ResizeObserverModifier from '../modifiers/resize-observer.ts';
 import FitViewOnInit from '../modifiers/fit-view-on-init.ts';
+import InitEvents from '../modifiers/init-events.ts';
 import type { FlowStore } from '../store/flow-store.ts';
 
 const ZoomPane: TOC<{ Args: { store: FlowStore } }> = <template>
@@ -15,6 +16,7 @@ const ZoomPane: TOC<{ Args: { store: FlowStore } }> = <template>
     {{PanZoom @store}}
     {{ResizeObserverModifier @store}}
     {{FitViewOnInit @store}}
+    {{InitEvents @store}}
   >
     <Pane @store={{@store}}>
       <Viewport @store={{@store}}>

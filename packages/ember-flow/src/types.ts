@@ -1,5 +1,4 @@
 import type {
-  ColorMode,
   ConnectionLineType,
   HandleBounds,
   XYPosition,
@@ -32,6 +31,7 @@ import type {
   OnConnectStartParams,
 } from '@xyflow/system';
 import type { ComponentLike } from '@glint/template';
+import type { FlowStore } from './store/flow-store.ts';
 
 export type Styles = Record<string, string | number | undefined | null>;
 export type ClassValue = string | undefined | null;
@@ -180,7 +180,6 @@ export interface EmberFlowOptions<NodeType extends Node = Node, EdgeType extends
   nodeOrigin?: NodeOrigin;
   fitView?: boolean;
   fitViewOptions?: FitViewOptions<NodeType>;
-  colorMode?: ColorMode;
   forceColorMode?: 'light' | 'dark';
   selectionMode?: SelectionMode;
   preventScrolling?: boolean;
@@ -254,7 +253,8 @@ export interface EmberFlowOptions<NodeType extends Node = Node, EdgeType extends
   onEdgesUpdate?: (edges: EdgeType[]) => void;
   onConnect?: OnConnect;
   onError?: OnError;
-  onInit?: (instance: unknown) => void;
+  /** Once the viewport is ready; receives the flow instance. */
+  onInit?: (instance: FlowStore<NodeType, EdgeType>) => void;
   onNodesInitialized?: (nodes: NodeType[]) => void;
 
   onMoveStart?: (event: ViewportEvent) => void;

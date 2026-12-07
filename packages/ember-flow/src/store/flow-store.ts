@@ -161,7 +161,6 @@ const CONFIG_KEYS = [
   'autoPanSpeed',
   'disableKeyboardA11y',
   'reconnectRadius',
-  'colorMode',
   'forceColorMode',
   'onBeforeDelete',
 ] as const;
@@ -284,7 +283,6 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   @tracked autoPanSpeed = 15;
   @tracked disableKeyboardA11y = false;
   @tracked reconnectRadius = 10;
-  @tracked colorMode: EmberFlowOptions['colorMode'] = undefined;
   @tracked forceColorMode: EmberFlowOptions['forceColorMode'] = undefined;
   @tracked onBeforeDelete: EmberFlowOptions<NodeType, EdgeType>['onBeforeDelete'] = undefined;
   @tracked ariaLabelConfig: AriaLabelConfig = defaultAriaLabelConfig;
@@ -372,6 +370,14 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
           this.panZoom?.setTranslateExtent(this.translateExtent);
         }
       }
+    }
+
+    // controlled viewport (React Flow's `viewport` prop): later changes move the pane
+    if (next.viewport && next.viewport !== prev.viewport && Object.keys(prev).length) {
+      // a sync transform skips onTransformChange: the owner of the viewport sets the store's copy
+      const { x, y, zoom } = next.viewport;
+      this.transform = [x, y, zoom];
+      this.panZoom?.syncViewport(next.viewport);
     }
 
     if (next.ariaLabelConfig !== prev.ariaLabelConfig && next.ariaLabelConfig) {

@@ -209,4 +209,40 @@ module('Integration | interaction', function (hooks) {
     assert.true(state.edges[0]?.selected, 'selection reached the controlled edges');
     assert.strictEqual(clicked, 'a-b');
   });
+  test('onInit and onNodesInitialized fire once; a controlled @viewport moves the pane', async function (assert) {
+    const state = new Controlled([{ id: 'a', position: { x: 0, y: 0 }, data: { label: 'A' } }]);
+    const calls: string[] = [];
+    let instance: FlowStore | undefined;
+    const onInit = (store: FlowStore) => {
+      instance = store;
+      calls.push('init');
+    };
+    const onNodesInitialized = (nodes: Node[]) => calls.push(`nodes:${nodes.length}`);
+    class View {
+      @tracked viewport = { x: 0, y: 0, zoom: 1 };
+    }
+    const view = new View();
+    await render(
+      <template>
+        <EmberFlow
+          @nodes={{state.nodes}}
+          @onNodesChange={{state.onNodesChange}}
+          @viewport={{view.viewport}}
+          @onInit={{onInit}}
+          @onNodesInitialized={{onNodesInitialized}}
+        />
+      </template>,
+    );
+    await measured();
+    await settled();
+    assert.deepEqual(calls.sort(), ['init', 'nodes:1']);
+    assert.ok(instance?.getNodes, 'onInit receives the flow instance');
+
+    view.viewport = { x: 50, y: 20, zoom: 2 };
+    await settled();
+    await waitUntil(() => instance!.getViewport().zoom === 2);
+    assert.deepEqual(instance!.getViewport(), { x: 50, y: 20, zoom: 2 });
+    assert.dom('.ember-flow__viewport').hasAttribute('style', /translate\(50px, ?20px\) scale\(2\)/);
+    assert.deepEqual(calls.sort(), ['init', 'nodes:1'], 'no re-fire on viewport change');
+  });
 });
