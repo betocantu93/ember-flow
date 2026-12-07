@@ -103,7 +103,7 @@ Glimmer revalidates every rendered binding after any tracked change, while React
 - `@onlyRenderVisibleElements` is set, because what is visible changes with the viewport;
 - the change is programmatic (`setViewport`, `fitView`, a controlled `@viewport`, ...).
 
-**Custom nodes count too.** Every `{{...}}` in a node template is a binding checked every frame. Past a few thousand elements, use `@onlyRenderVisibleElements` when the graph is larger than the screen, and keep custom nodes lean.
+**Custom nodes count too.** Every dynamic value in a node template is a binding checked every frame. Past a few thousand elements, use `@onlyRenderVisibleElements` when the graph is larger than the screen, and keep custom nodes lean.
 
 ## Testing your own flows
 
