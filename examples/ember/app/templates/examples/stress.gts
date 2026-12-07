@@ -1,4 +1,5 @@
 import Component from '@glimmer/component';
+import type { TOC } from '@ember/component/template-only';
 import { tracked } from '@glimmer/tracking';
 import { htmlSafe } from '@ember/template';
 import { on } from '@ember/modifier';
@@ -46,7 +47,7 @@ const size = () => {
 const style = htmlSafe('height: 100vh');
 
 /** `?plain`: nodes render only their label (no handles), to measure what the wrapper alone costs. */
-const PlainNode = <template>{{@data.label}}</template>;
+const PlainNode: TOC<{ Args: { data: { label?: string } } }> = <template>{{@data.label}}</template>;
 const plainNodeTypes = new URLSearchParams(location.search).has('plain') ? { default: PlainNode } : undefined;
 
 export default class StressExample extends Component {
