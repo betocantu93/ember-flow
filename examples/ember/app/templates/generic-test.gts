@@ -1,5 +1,4 @@
 import type { TOC } from '@ember/component/template-only';
-import { array } from '@ember/helper';
 import { configFor } from '#app/generic-tests/index.ts';
 import Flow from '#app/generic-tests/flow.gts';
 

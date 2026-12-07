@@ -2,8 +2,8 @@
 
 Ember Flow renders interactive node graphs in Ember: a pannable, zoomable canvas of nodes connected by edges. It is a port of [React Flow](https://reactflow.dev) built on the same core, [`@xyflow/system`](https://www.npmjs.com/package/@xyflow/system), so React Flow's concepts and prop names carry over.
 
-::: warning Pre-release
-Ember Flow is not on npm yet: the install steps below are for the first release. Everything this site documents is built: pan and zoom, custom nodes, edges with labels and markers, dragging, selection, connecting, hooks and the plugin components (`Background`, `Controls`, `MiniMap`, ...).
+::: info Early release
+Ember Flow is on npm as [`ember-xyflow`](https://www.npmjs.com/package/ember-xyflow), version 0.x: the API follows React Flow's and may still change before 1.0.
 :::
 
 ## Requirements
@@ -11,6 +11,8 @@ Ember Flow is not on npm yet: the install steps below are for the first release.
 - `ember-source` 6.8 or newer (Ember Flow uses `@ember/reactive/collections`)
 - `@glimmer/component` 2 or newer
 - An Embroider + Vite app with template-tag components (`.gjs` / `.gts`)
+
+The examples on this site use the template keywords built into Ember 7.1 and later: `on`, `fn`, `hash`, `array`, `eq`, `neq`, `and`, `or`, `not`, `gt`, `gte`, `lt`, `lte` and `element` work without an import. On Ember 6.8 to 7.0, import them yourself: `on` from `@ember/modifier`; `fn`, `hash` and `array` from `@ember/helper`; `eq`, `not` and the other comparisons from [ember-truth-helpers](https://github.com/jmurphyau/ember-truth-helpers) (`@ember/helper` only has them from 7.1).
 
 ## Install
 

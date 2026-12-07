@@ -2,7 +2,6 @@ import Component from '@glimmer/component';
 import type { TOC } from '@ember/component/template-only';
 import { tracked } from '@glimmer/tracking';
 import { htmlSafe } from '@ember/template';
-import { on } from '@ember/modifier';
 import {
   addEdge,
   Background,

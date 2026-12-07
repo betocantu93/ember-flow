@@ -1,7 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
-import { fn } from '@ember/helper';
 import { Background, Controls, EmberFlow, MiniMap, Panel, type Edge, type EdgeChangeset, type Node, type NodeChangeset } from 'ember-xyflow';
 
 /** xyflow's Stress example: an n x n grid of nodes, each row chained by edges. */
@@ -61,5 +59,4 @@ export default class Stress extends Component {
   </template>
 }
 
-const eq = (a: unknown, b: unknown) => a === b;
 const mul = (a: number, b: number) => (a * b).toLocaleString();

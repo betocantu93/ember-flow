@@ -1,6 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import { registerDestructor } from '@ember/destroyable';
 import { Background, Controls, EmberFlow, MarkerType, Panel, type Edge, type FlowStore } from 'ember-xyflow';
 import { stepNodeTypes, type StepData, type StepNode } from './lib/workflow-node.gts';

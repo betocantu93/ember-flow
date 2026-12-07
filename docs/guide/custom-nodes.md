@@ -80,7 +80,6 @@ Without a callback in `data`, the node can ask the flow instead. `updateNodeData
 
 ```gts
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
 import { useEmberFlow, type Node, type NodeProps } from 'ember-xyflow';
 
 class TextNode extends Component<{ Args: NodeProps<Node<{ text: string }>> }> {

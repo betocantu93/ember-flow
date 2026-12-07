@@ -1,6 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import { useEmberFlow, type NodeProps } from 'ember-xyflow';
 
 /** Port of upstream IntersectionOriginNode.vue. */

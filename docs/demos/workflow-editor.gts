@@ -1,6 +1,5 @@
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
-import { fn, get } from '@ember/helper';
+import { get } from '@ember/helper';
 import {
   Background,
   Controls,

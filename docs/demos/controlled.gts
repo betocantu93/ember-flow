@@ -1,7 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
-import { fn, hash } from '@ember/helper';
 import { applyNodeChanges, EmberFlow, type Edge, type Node, type NodeChangeset } from 'ember-xyflow';
 
 const initialNodes: Node[] = [

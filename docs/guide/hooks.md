@@ -4,7 +4,6 @@ Hooks let a component rendered inside a flow (a custom node, a custom edge, a pl
 
 ```gts
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
 import { Handle, Position, useEmberFlow, useNodeConnections, type Node, type NodeProps } from 'ember-xyflow';
 
 class CounterNode extends Component<{ Args: NodeProps<Node<{ label: string }>> }> {
