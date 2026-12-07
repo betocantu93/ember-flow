@@ -25,6 +25,7 @@ import { consumeEdgeId, consumeNodeId, consumeStore } from './context.ts';
 import type { FlowStore } from './store/flow-store.ts';
 import type { Edge, InternalNode, KeyCode, Node } from './types.ts';
 import { KeyPressTracker } from './utils/key-press.ts';
+import { trackedValues } from './utils/tracked.ts';
 
 export interface Box<T> {
   readonly current: T;
@@ -160,7 +161,7 @@ export function useNodesInitialized(context: object, options: { includeHiddenNod
   return new GetterBox(() => {
     const lookup = store.nodeLookup;
     if (lookup.size === 0) return false;
-    for (const node of lookup.values()) {
+    for (const node of trackedValues(lookup)) {
       if (!options.includeHiddenNodes && node.hidden) continue;
       if (node.internals.handleBounds === undefined || !node.measured?.width || !node.measured?.height) return false;
     }

@@ -96,6 +96,7 @@ export interface StartConnectionParams<NodeType extends Node = Node> {
   onReconnectEnd?: (event: MouseEvent | TouchEvent, connectionState: FinalConnectionState<InternalNode<NodeType>>) => void;
 }
 import { KeyPressTracker } from '../utils/key-press.ts';
+import { trackedValues } from '../utils/tracked.ts';
 
 type Callback = (...args: any[]) => unknown;
 
@@ -670,7 +671,7 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   get nodesInitialized(): boolean {
     const lookup = this.nodeLookup;
     if (lookup.size === 0) return false;
-    for (const node of lookup.values()) {
+    for (const node of trackedValues(lookup)) {
       if (!node.hidden && (node.internals.handleBounds === undefined || !node.measured?.width || !node.measured?.height)) {
         return false;
       }

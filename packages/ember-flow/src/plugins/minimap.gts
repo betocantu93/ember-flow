@@ -19,6 +19,7 @@ import {
 import { consumeStore } from '../context.ts';
 import type { Edge, InternalNode, Node } from '../types.ts';
 import { classNames, styleString } from '../utils/style.ts';
+import { trackedValues } from '../utils/tracked.ts';
 import Panel from './panel.gts';
 
 export type MiniMapNodeFunc = (node: InternalNode) => string | undefined;
@@ -131,7 +132,7 @@ export default class MiniMap extends Component<MiniMapSignature> {
     const strokeFn = toFunc(this.args.nodeStrokeColor);
     const classFn = toFunc(this.args.nodeClassName);
     const out: MiniNode[] = [];
-    for (const node of this.store.nodeLookup.values()) {
+    for (const node of trackedValues(this.store.nodeLookup)) {
       const { width, height } = getNodeDimensions(node);
       if (node.hidden || width === 0 || height === 0) continue;
       const internal = node as InternalNode;
