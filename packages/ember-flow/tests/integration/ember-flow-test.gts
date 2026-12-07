@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, settled, waitUntil } from '@ember/test-helpers';
 import { hash } from '@ember/helper';
 import { tracked } from '@glimmer/tracking';
-import { EmberFlow, type Edge, type Node, type NodeChangeset } from 'ember-flow';
+import { EmberFlow, type Edge, type Node, type NodeChangeset } from '#src/index.ts';
 import 'ember-flow/style.css';
 
 const nodes: Node[] = [

@@ -37,12 +37,16 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build # tests import ember-flow/style.css from dist-css
       - run: pnpm test
 
   e2e:
     name: xyflow e2e suite (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Informational until parity (DESIGN.md M6): failing upstream specs are the
+    # roadmap, not regressions. Drop continue-on-error and --retries=0 then.
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -57,12 +61,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm --filter playwright exec playwright install --with-deps ${{ matrix.browser }}
-      - run: pnpm --filter playwright exec playwright test -c playwright.ember.config.ts --project=${{ matrix.browser }}
+      - run: pnpm --filter playwright exec playwright test -c playwright.ember.config.ts --project=${{ matrix.browser }} --retries=0
         env:
           FRAMEWORK: ember
           CI: true
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: playwright-report-${{ matrix.browser }}
           path: tests/playwright/test-results
