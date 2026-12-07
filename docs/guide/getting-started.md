@@ -3,7 +3,7 @@
 Ember Flow renders interactive node graphs in Ember: a pannable, zoomable canvas of nodes connected by edges. It is a port of [React Flow](https://reactflow.dev) built on the same core, [`@xyflow/system`](https://www.npmjs.com/package/@xyflow/system), so React Flow's concepts and prop names carry over.
 
 ::: warning Pre-release
-Ember Flow is not on npm yet. What works today: pan and zoom, the viewport helpers, node rendering and measurement, built-in and custom nodes, handles, and edges. **Dragging, selection, connecting, edge labels and markers, and the plugin components (`Background`, `Controls`, `MiniMap`, ...) are coming soon.** This site documents only what is built.
+Ember Flow is not on npm yet: the install steps below are for the first release. Everything this site documents is built: pan and zoom, custom nodes, edges with labels and markers, dragging, selection, connecting, hooks and the plugin components (`Background`, `Controls`, `MiniMap`, ...).
 :::
 
 ## Requirements
@@ -42,7 +42,9 @@ A flow needs nodes, edges, and a container with a size: `<EmberFlow>` fills its 
 
 <EmberDemo name="basic" />
 
-Each node needs an `id`, a `position` and `data`. `type` picks the node component: `input`, `default`, `output` and `group` are built in, and the built-ins show `data.label`. Each edge needs an `id`, a `source` and a `target` node id; its `type` picks the path: `default` (bezier), `straight`, `step` and `smoothstep`.
+Each node needs an `id`, a `position` and `data`. `type` picks the node component: `input`, `default`, `output` and `group` are built in, and the built-ins show `data.label`. Each edge needs an `id`, a `source` and a `target` node id; its `type` picks the path: `default` (bezier), `straight`, `step`, `smoothstep` and `simplebezier` (see [Edges](/guide/edges)).
+
+The flow is interactive out of the box: drag nodes, click to select, `Backspace` to delete the selection, drag from a handle to connect. In a managed flow like this one the store applies those changes itself.
 
 <code v-pre>@fitView={{true}}</code> zooms and pans so every node is visible once the nodes have been measured.
 
@@ -54,7 +56,7 @@ The flow above is _managed_: `<EmberFlow>` copies `@nodes` into its own store an
 
 <EmberDemo name="controlled" />
 
-The changes arrive as a `NodeChangeset` from `@xyflow/system`. Apply it with `applyNodeChanges(nodes, changes)` or `changes.applyTo(nodes)`; both return a new array. Today the flow proposes `dimensions` changes (when nodes are measured); `position`, `select` and `remove` changes come with dragging, selection and the delete key.
+The changes arrive as a `NodeChangeset` from `@xyflow/system`. Apply it with `applyNodeChanges(nodes, changes)` or `changes.applyTo(nodes)`; both return a new array. The flow proposes `dimensions` changes when nodes are measured, `position` changes while dragging, `select` changes on selection and `remove` changes on delete. If you don't apply them, nodes don't move.
 
 Nodes and edges are immutable data: to change one, create a new object and a new array. `@edges` with `@onEdgesChange` works the same way (`applyEdgeChanges`, `EdgeChangeset`).
 
@@ -74,3 +76,7 @@ See [`<EmberFlow>`](/api/ember-flow) for every arg.
 
 - [Concepts](/guide/concepts): the store, context, controlled vs managed.
 - [Custom nodes](/guide/custom-nodes): your own node components and handles.
+- [Interaction](/guide/interaction): dragging, selection, deleting, keyboard.
+- [Edges](/guide/edges) and [Connections](/guide/connections): edge types, labels, markers, handles, validation.
+- [Hooks](/guide/hooks): reach the flow from inside nodes, edges and plugins.
+- [Plugins](/guide/plugins): `Background`, `Controls`, `MiniMap`, toolbars, `NodeResizer`.

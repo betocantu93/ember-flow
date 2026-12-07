@@ -26,13 +26,11 @@ The store is yielded by `<EmberFlow>`'s block. Its methods are the flow instance
 </EmberFlow>
 ```
 
-::: info Coming soon
-Hooks (`useEmberFlow(this)`, `useNodes(this)`, `useNodesData(this, ids)`, ...) and `<EmberFlowProvider>` for reaching the store from outside the flow's block. Today the yielded store is the way in.
-:::
+Components rendered inside the flow (custom nodes and edges, plugins, anything in the block) reach the same store with [hooks](/guide/hooks): `useEmberFlow(this)`, `useNodes(this)`, `useNodesData(this, ids)`, ... There is no `<EmberFlowProvider>` yet, so code outside `<EmberFlow>` uses the yielded store.
 
 ## Context
 
-Custom nodes need to know which node and which flow they belong to without you passing them down. `<EmberFlow>` provides its store, and each node wrapper provides its node id, through component-tree context (`ember-provide-consume-context`, wrapped by Ember Flow so it can switch to a native Ember API when one ships). This is how `<Handle>` finds its node id.
+Custom nodes need to know which node and which flow they belong to without you passing them down. `<EmberFlow>` provides its store, and each node wrapper provides its node id, through component-tree context (`ember-provide-consume-context`, wrapped by Ember Flow so it can switch to a native Ember API when one ships). This is how `<Handle>`, `NodeToolbar`, `NodeResizer` and the [hooks](/guide/hooks) find their flow and node.
 
 The context runtime patches Glimmer once at startup. Importing `ember-flow` does it; [`setupEmberFlow()`](/guide/getting-started#install) does it explicitly.
 

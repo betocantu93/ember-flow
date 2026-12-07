@@ -8,7 +8,7 @@ Each `<EmberFlow>` owns one `FlowStore` (`store/flow-store.ts`). It is the flow'
 </EmberFlow>
 ```
 
-To call it from a component class, hand it out from the block (for example with a modifier or a component that receives <code v-pre>@flow={{flow}}</code>). Hooks such as `useEmberFlow(this)` are coming soon.
+Components rendered inside the flow (custom nodes and edges, plugins, block content) get it with [`useEmberFlow(this)`](/guide/hooks). The component that renders `<EmberFlow>` is outside the flow: it uses the block, or passes <code v-pre>@flow={{flow}}</code> to a child.
 
 The methods are arrow functions bound to the store, so they can be passed around directly (<code v-pre>{{on "click" flow.fitView}}</code> works; note that the click event then becomes the first argument).
 
@@ -33,20 +33,49 @@ All viewport helpers that animate return `Promise<boolean>`: `true` when the tra
 
 ## Nodes and edges
 
+The update methods follow React Flow: in a managed flow the store applies them; in a controlled flow they become `add`, `replace` and `remove` changes in `@onNodesChange` / `@onEdgesChange`, and nothing changes until you apply them.
+
 | Method | Returns | |
 | --- | --- | --- |
 | `getNodes()` | `Node[]` | The current nodes (in managed mode, including the store's own changes). |
 | `getNode(id)` | `Node \| undefined` | The user node object. |
 | `getInternalNode(id)` | `InternalNode \| undefined` | System's internal node: `measured`, `internals.positionAbsolute`, `internals.handleBounds`, `internals.z`. |
-| `setNodes(nodes \| (nodes) => nodes)` | `void` | Replace the store's nodes. In controlled mode the next `@nodes` you pass replaces them again: update your own state instead. |
+| `setNodes(nodes \| (nodes) => nodes)` | `void` | Replace the nodes. |
+| `addNodes(node \| nodes)` | `void` | Append nodes. |
+| `updateNode(id, update \| (node) => update, { replace? })` | `void` | Merge `update` into the node, or replace it with `{ replace: true }`. |
+| `updateNodeData(id, data \| (node) => data, { replace? })` | `void` | Merge into the node's `data`, or replace it. |
 | `getEdges()` | `Edge[]` | |
 | `getEdge(id)` | `Edge \| undefined` | |
 | `setEdges(edges \| (edges) => edges)` | `void` | |
+| `addEdges(edge \| edges)` | `void` | |
+| `updateEdge(id, update \| (edge) => update, { replace? })` | `void` | |
+| `updateEdgeData(id, data \| (edge) => data, { replace? })` | `void` | |
+| `deleteElements({ nodes?, edges? })` | `Promise<{ deletedNodes, deletedEdges }>` | Delete by id, with the nodes' edges. Runs `@onBeforeDelete` and fires the delete events. |
+| `getNodeConnections({ nodeId, type?, handleId? })` | `NodeConnection[]` | Connections of a node or one of its handles. |
+| `getHandleConnections({ nodeId, type, id? })` | `NodeConnection[]` | Deprecated; use `getNodeConnections`. |
 | `toObject()` | `{ nodes, edges, viewport }` | A shallow copy, for saving a flow. |
 
-::: info Coming soon
-The rest of React Flow's instance: `addNodes`, `addEdges`, `updateNode`, `updateNodeData`, `updateEdge`, `deleteElements`, `getIntersectingNodes`, `isNodeIntersecting`, `getNodesBounds`, `getHandleConnections`.
-:::
+## Geometry
+
+| Method | Returns | |
+| --- | --- | --- |
+| `getNodesBounds(nodes)` | `Rect` | Bounding box of nodes, internal nodes or ids, in flow coordinates. |
+| `getIntersectingNodes(nodeOrRect, partially = true, nodes?)` | `Node[]` | Nodes that overlap a node (by object or `{ id }`) or a `Rect`. With `partially: false`, only nodes fully inside. |
+| `isNodeIntersecting(nodeOrRect, area, partially = true)` | `boolean` | Whether a node or rect overlaps `area`. |
+
+## Selection
+
+| Method | |
+| --- | --- |
+| `getSelectedNodes()`, `getSelectedEdges()` | The selected elements. |
+| `addSelectedNodes(nodes)`, `addSelectedEdges(edges)` | Select by `{ id }`. Replaces the selection unless the multi-selection key is held. |
+| `removeSelectedNodes(nodes?)`, `removeSelectedEdges(edges?)` | Unselect these, or all. |
+| `resetSelectedElements()` | Unselect everything (no-op while `@elementsSelectable` is off). |
+| `setInteractive(isInteractive)` | Turn dragging, connecting and selecting on or off together (the `Controls` lock button). |
+
+## Subscriptions
+
+`subscribe('viewport', { onStart?, onChange?, onEnd? })` and `subscribe('selection', { onChange })` return an unsubscribe function. The hooks `useOnViewportChange` and `useOnSelectionChange` call them and unsubscribe for you.
 
 ## State
 
@@ -65,6 +94,12 @@ Tracked fields: reading them in a getter or template re-renders when they change
 | `viewportInitialized` | `boolean` | pan/zoom is installed and the pane has a size |
 | `nodeIds`, `edgeIds` | `string[]` | in render order; the same array while membership is unchanged |
 | `paneDragging` | `boolean` | a pan gesture is in progress |
+| `connection` | `ConnectionState` | the connection being dragged (`inProgress`, `fromNode`, `fromHandle`, `toNode`, `isValid`, ...) |
+| `connectionClickStartHandle` | `HandleBounds \| null` | the handle a click connection started from |
+| `userSelectionActive`, `userSelectionRect` | `boolean`, `SelectionRect \| null` | the selection box being drawn |
+| `nodesSelectionActive` | `boolean` | the `NodesSelection` box around the selected nodes is shown |
+| `multiSelectionActive` | `boolean` | the multi-selection key is held (getter) |
+| `ariaLiveMessage` | `string` | the last screen-reader announcement |
 | `panZoom` | `PanZoomInstance \| null` | `@xyflow/system`'s pan/zoom instance |
 | `domNode` | `HTMLDivElement \| null` | the root `.ember-flow` element |
 
@@ -77,4 +112,6 @@ These exist for Ember Flow's own components and for advanced integrations:
 - `commitNodes(nodes)`, `commitEdges(edges)`: the single write path. Adopts nodes into `@xyflow/system`'s lookups and mirrors the changed ids into the tracked lookups.
 - `triggerNodesChange(changeset)`, `triggerEdgesChange(changeset)`: hand a changeset to `@onNodesChange` (controlled) or apply it (managed).
 - `updateNodeInternals(updates)`: re-measure nodes (called by the node `ResizeObserver`).
-- `systemNodeLookup`, `systemEdgeLookup`, `connectionLookup`: the plain maps `@xyflow/system` mutates. Not tracked.
+- `systemNodeLookup`, `systemEdgeLookup`, `connectionLookup`: the plain maps `@xyflow/system` mutates. Not tracked; `connectionRev` (tracked) changes whenever `connectionLookup` does.
+- `startConnection`, `clickConnect`, `updateConnection`, `cancelConnection`, `updateNodePositions`, `moveSelectedNodes`, `handleNodeClick`: what `<Handle>`, the node wrapper and the drag modifier call.
+- `emit(name, ...args)`: call a callback arg by name.
