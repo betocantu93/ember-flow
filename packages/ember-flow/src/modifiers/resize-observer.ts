@@ -8,10 +8,7 @@ export default modifier<{ Element: HTMLDivElement; Args: { Positional: [store: F
     if (!(element.checkVisibility?.() ?? true)) return;
     const size = getDimensions(element);
     if (size.width === 0 || size.height === 0) {
-      store.emitError(
-        'error004' as never,
-        'The Ember Flow parent container needs a width and a height to render the graph.',
-      );
+      store.emitError('004', 'The Ember Flow parent container needs a width and a height to render the graph.');
     }
     const width = size.width || 500;
     const height = size.height || 500;

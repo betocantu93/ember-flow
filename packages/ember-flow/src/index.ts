@@ -3,6 +3,7 @@ import './context.ts';
 
 export { default as EmberFlow } from './components/ember-flow.gts';
 export { default as EmberFlowProvider } from './components/ember-flow-provider.gts';
+export { default as FlowContext } from './components/flow-context.gts';
 export { default as Handle } from './components/handle.gts';
 export {
   BaseEdge,
@@ -43,6 +44,7 @@ export {
 export type * from './types.ts';
 export type { EmberFlowSignature } from './components/ember-flow.gts';
 export type { EmberFlowProviderSignature } from './components/ember-flow-provider.gts';
+export type { FlowContextSignature } from './components/flow-context.gts';
 
 // Re-exported from @xyflow/system, as React Flow and Vue Flow do.
 export {

@@ -1,6 +1,6 @@
 # Hooks
 
-Hooks let a component rendered inside a flow (a custom node, a custom edge, a plugin, anything in `<EmberFlow>`'s block) reach the flow without passing it down. They are plain functions that take the component as their first argument.
+Hooks let a component rendered inside a flow (a custom node, a custom edge, a plugin, anything in `<EmberFlow>`'s block) reach the flow without passing it down. They are plain functions that take the component as their first argument. Template-only components use [`<FlowContext as |ctx|>`](/api/ember-flow#flowcontext) instead.
 
 ```gts
 import Component from '@glimmer/component';

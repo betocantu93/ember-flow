@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import {
+  errorMessages,
   getEdgePosition,
   getElevatedEdgeZIndex,
   getMarkerId,
@@ -44,6 +45,7 @@ export default class EdgeWrapper extends Component<Signature> {
     const name = this.edge?.type || 'default';
     const registered = this.args.store.edgeTypes[name] ?? builtinEdgeTypes[name];
     if (registered) return { name, component: registered };
+    this.args.store.reportError('011', errorMessages['error011'](name));
     return { name: 'default', component: builtinEdgeTypes['default']! };
   }
 
@@ -205,6 +207,7 @@ export default class EdgeWrapper extends Component<Signature> {
       sourceHandle: edge.sourceHandle || null,
       targetHandle: edge.targetHandle || null,
       connectionMode: store.connectionMode,
+      onError: (code, message) => store.reportError(code, message),
     });
     if (!position) return null;
 

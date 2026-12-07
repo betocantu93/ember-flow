@@ -3,6 +3,7 @@ import { cached } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { modifier } from 'ember-modifier';
 import {
+  errorMessages,
   areConnectionMapsEqual,
   ConnectionMode,
   getConnectedEdges,
@@ -50,6 +51,11 @@ const lookupKey = (nodeId: string, type: HandleType, handleId: string | null) =>
 export default class Handle extends Component<HandleSignature> {
   store = consumeStore(this);
   nodeId = consumeNodeId(this) ?? '';
+
+  constructor(owner: unknown, args: HandleSignature['Args']) {
+    super(owner as never, args);
+    if (!this.nodeId) this.store.reportError('010', errorMessages['error010']());
+  }
 
   @cached
   get type(): HandleType {

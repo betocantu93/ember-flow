@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
-import { getNodeDimensions, getNodesInside, isInputDOMNode, nodeHasDimensions } from '@xyflow/system';
+import { errorMessages, getNodeDimensions, getNodesInside, isInputDOMNode, nodeHasDimensions } from '@xyflow/system';
 import { NODE_ID, provide } from '../context.ts';
 import Drag, { type DragEventArgs } from '../modifiers/drag.ts';
 import ObserveNode from '../modifiers/observe-node.ts';
@@ -83,6 +83,7 @@ export default class NodeWrapper extends Component<Signature> {
     const name = this.node?.type || 'default';
     const registered = this.args.store.nodeTypes[name] ?? builtinNodeTypes[name];
     if (registered) return { name, component: registered };
+    this.args.store.reportError('003', errorMessages['error003'](name));
     return { name: 'default', component: builtinNodeTypes['default']! };
   }
 

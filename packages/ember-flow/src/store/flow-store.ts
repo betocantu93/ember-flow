@@ -479,11 +479,11 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     const seen = new Set<string>();
     for (const [i, node] of nodes.entries()) {
       if (!isNodeBase(node)) {
-        this.emitError('error016' as ErrorCode, `Node is invalid (id: ${(node as { id?: string })?.id ?? `index ${i}`})`);
+        this.emitError('016', `Node is invalid (id: ${(node as { id?: string })?.id ?? `index ${i}`})`);
         continue;
       }
       if (seen.has(node.id)) {
-        this.emitError('error015' as ErrorCode, `Duplicate node id "${node.id}"`);
+        this.emitError('015', `Duplicate node id "${node.id}"`);
       }
       seen.add(node.id);
       validNodes.push(node);
@@ -520,11 +520,11 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
     const valid: EdgeType[] = [];
     for (const edge of edges) {
       if (!isEdgeBase(edge)) {
-        this.emitError('error016' as ErrorCode, `Edge is invalid`);
+        this.emitError('016', `Edge is invalid`);
         continue;
       }
       if (seen.has(edge.id)) {
-        this.emitError('error015' as ErrorCode, `Duplicate edge id "${edge.id}"`);
+        this.emitError('015', `Duplicate edge id "${edge.id}"`);
       }
       seen.add(edge.id);
       valid.push(edge);
@@ -1457,13 +1457,29 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   // Errors and events
   // ============================================================================================
 
+  /**
+   * `@onError(code, message)` with React Flow's codes ('003', '015', ...); without it, a warning in
+   * development. https://reactflow.dev/error lists the codes.
+   */
   emitError(code: ErrorCode, message: string) {
     const onError = this.callbacks['onError'];
     if (onError) {
       onError(code, message);
     } else if (import.meta.env?.DEV) {
-      console.warn(`[Ember Flow]: ${message} Help: https://reactflow.dev/error#${code.replace('error', '')}`);
+      console.warn(`[Ember Flow]: ${message} Help: https://reactflow.dev/error#${code}`);
     }
+  }
+
+  #reported = new Set<string>();
+  /**
+   * For errors found while rendering (an unknown node type, a missing handle): reported once per
+   * message, after the render, since `@onError` may write tracked state.
+   */
+  reportError(code: ErrorCode, message: string) {
+    const key = `${code}:${message}`;
+    if (this.#reported.has(key)) return;
+    this.#reported.add(key);
+    queueMicrotask(() => this.emitError(code, message));
   }
 
   emit(name: string, ...args: unknown[]) {

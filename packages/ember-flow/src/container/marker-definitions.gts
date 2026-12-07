@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
-import { getMarkerId, MarkerType, type EdgeMarkerType, type MarkerProps } from '@xyflow/system';
+import { errorMessages, getMarkerId, MarkerType, type EdgeMarkerType, type MarkerProps } from '@xyflow/system';
 import type { FlowStore } from '../store/flow-store.ts';
 import { styleString } from '../utils/style.ts';
 
@@ -14,6 +14,11 @@ export default class MarkerDefinitions extends Component<{ Args: { store: FlowSt
     const defaultColor = store.defaultMarkerColor;
     const create = (marker?: EdgeMarkerType) => {
       if (!marker) return;
+      const type = typeof marker === 'object' ? marker.type : marker;
+      if (type !== MarkerType.Arrow && type !== MarkerType.ArrowClosed) {
+        store.reportError('009', errorMessages['error009'](String(type)));
+        return;
+      }
       const id = getMarkerId(marker, store.id);
       if (ids.has(id)) return;
       ids.add(id);

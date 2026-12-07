@@ -120,6 +120,7 @@ export default class DragModifier extends Modifier<Signature> {
         selectNodesOnDrag: store.selectNodesOnDrag,
         nodeDragThreshold: store.nodeDragThreshold,
         panBy: store.panBy,
+        onError: (code, message) => store.emitError(code, message),
         unselectNodesAndEdges: (params) => {
           store.removeSelectedNodes(params?.nodes);
           store.removeSelectedEdges(params?.edges);

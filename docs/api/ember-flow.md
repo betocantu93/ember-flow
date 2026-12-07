@@ -138,7 +138,7 @@ Callbacks are args, not DOM events. Names follow React Flow. Payloads are one ob
 | `@onReconnectStart` | `{ event, edge, handleType }` | works |
 | `@onReconnect` | `{ event, edge, connection }` | works |
 | `@onReconnectEnd` | `{ event, edge, handleType, connectionState }` | works |
-| `@onError` | `(code, message)` | works (invalid and duplicate ids); without it, a warning is logged in development |
+| `@onError` | `(code, message)` | React Flow's codes ([reactflow.dev/error](https://reactflow.dev/error)): `003` / `011` unknown node / edge type, `004` pane without size, `005` parent extent without a parent, `008` edge handle not found, `009` unknown marker type, `010` Handle outside a node, `015` duplicate id, `016` invalid node or edge. Errors found while rendering are reported once each. Without `@onError`, a warning in development |
 | `@onInit` | `(flow) => void` | once, when the viewport is ready; receives the flow instance (`getNodes`, `fitView`, `setViewport`, ...) |
 | `@onNodesInitialized` | `(nodes) => void` | each time all nodes go from unmeasured to measured |
 
@@ -172,5 +172,15 @@ React Flow's `ReactFlowProvider`. It owns the flow's state so components outside
 | `@nodeOrigin`, `@nodeExtent`, `@zIndexMode` | | |
 
 The args are read once. One `<EmberFlow>` per provider.
+
+## `<FlowContext>`
+
+The hooks for template-only components: yields `{ flow, nodeId, edgeId }`, where `flow` is what `useEmberFlow` returns.
+
+```gts
+const CountNode: TOC<{ Args: NodeProps }> = <template>
+  <FlowContext as |ctx|>{{ctx.nodeId}} of {{ctx.flow.nodes.length}}</FlowContext>
+</template>;
+```
 
 Not built: React Flow's `Attribution` (Ember Flow renders none).
