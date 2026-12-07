@@ -15,6 +15,7 @@ Router.map(function () {
     this.route('shadow-dom');
     this.route('reconnect');
     this.route('plugins');
+    this.route('stress');
   });
 });
 

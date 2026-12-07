@@ -28,7 +28,7 @@ class CounterNode extends Component<{ Args: NodeProps<Node<{ label: string }>> }
 - A hook that returns a value that changes returns a **box**: `{ current }`. Store the box in a field and read `.current` in templates and getters. Reads are tracked, so only what reads `.current` re-renders.
 - Hooks that subscribe (`useKeyPress`, `useOnViewportChange`, `useOnSelectionChange`) unsubscribe when the component is destroyed.
 
-The component that renders `<EmberFlow>` is outside the flow, so it can't use hooks. It gets the same instance from the block: `<EmberFlow as |flow|>`.
+The component that renders `<EmberFlow>` is outside the flow, so it can't use hooks. It gets the same instance from the block: `<EmberFlow as |flow|>`. To use hooks in components beside the flow (a sidebar, a toolbar), wrap them and the flow in [`<EmberFlowProvider>`](/api/ember-flow#emberflowprovider).
 
 ## Reference
 

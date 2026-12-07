@@ -2,6 +2,7 @@
 import './context.ts';
 
 export { default as EmberFlow } from './components/ember-flow.gts';
+export { default as EmberFlowProvider } from './components/ember-flow-provider.gts';
 export { default as Handle } from './components/handle.gts';
 export {
   BaseEdge,
@@ -41,6 +42,7 @@ export {
 
 export type * from './types.ts';
 export type { EmberFlowSignature } from './components/ember-flow.gts';
+export type { EmberFlowProviderSignature } from './components/ember-flow-provider.gts';
 
 // Re-exported from @xyflow/system, as React Flow and Vue Flow do.
 export {
@@ -65,6 +67,6 @@ export {
   reconnectEdge,
   SelectionMode,
 } from '@xyflow/system';
-export type { ColorMode, Connection, Viewport, XYPosition, Rect, NodeChange, EdgeChange } from '@xyflow/system';
+export type { ColorMode, Connection, NodeConnection, Viewport, XYPosition, Rect, NodeChange, EdgeChange } from '@xyflow/system';
 export * from './plugins/index.ts';
 export { ResizeControlVariant, type ControlPosition, type ResizeParams, type ShouldResize } from '@xyflow/system';

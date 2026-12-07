@@ -123,16 +123,25 @@ type NodeData<NodeType extends Node> = Pick<NodeType, 'id' | 'data' | 'type'>;
  */
 export function useNodesData<NodeType extends Node = Node>(
   context: object,
-  nodeIds: string,
+  nodeIds: string | undefined | (() => string | undefined),
 ): Box<NodeData<NodeType> | null>;
 export function useNodesData<NodeType extends Node = Node>(
   context: object,
-  nodeIds: string[],
+  nodeIds: string[] | (() => string[]),
 ): Box<NodeData<NodeType>[]>;
-export function useNodesData<NodeType extends Node = Node>(context: object, nodeIds: string | string[]): Box<any> {
+/**
+ * Pass a function for ids that change (React re-runs its hook each render; an Ember field
+ * initializer runs once): `useNodesData(this, () => this.connections.current[0]?.source)`.
+ * No id gives `null`.
+ */
+export function useNodesData<NodeType extends Node = Node>(
+  context: object,
+  ids: string | string[] | undefined | (() => string | string[] | undefined),
+): Box<any> {
   const store = useEmberFlow<NodeType>(context);
   let prev: NodeData<NodeType> | NodeData<NodeType>[] | null = null;
   return new CachedBox(() => {
+    const nodeIds = typeof ids === 'function' ? ids() : ids;
     let next: NodeData<NodeType> | NodeData<NodeType>[] | null;
     if (Array.isArray(nodeIds)) {
       next = [];
@@ -141,7 +150,7 @@ export function useNodesData<NodeType extends Node = Node>(context: object, node
         if (node) next.push({ id: node.id, type: node.type, data: node.data } as NodeData<NodeType>);
       }
     } else {
-      const node = store.nodeLookup.get(nodeIds);
+      const node = nodeIds === undefined ? undefined : store.nodeLookup.get(nodeIds);
       next = node ? ({ id: node.id, type: node.type, data: node.data } as NodeData<NodeType>) : null;
     }
     if (prev !== null && shallowNodeData(prev as never, next as never)) return prev;

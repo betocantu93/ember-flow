@@ -26,7 +26,7 @@ The store is yielded by `<EmberFlow>`'s block. Its methods are the flow instance
 </EmberFlow>
 ```
 
-Components rendered inside the flow (custom nodes and edges, plugins, anything in the block) reach the same store with [hooks](/guide/hooks): `useEmberFlow(this)`, `useNodes(this)`, `useNodesData(this, ids)`, ... There is no `<EmberFlowProvider>` yet, so code outside `<EmberFlow>` uses the yielded store.
+Components rendered inside the flow (custom nodes and edges, plugins, anything in the block) reach the same store with [hooks](/guide/hooks): `useEmberFlow(this)`, `useNodes(this)`, `useNodesData(this, ids)`, ... Code outside `<EmberFlow>` either uses the yielded store, or wraps both in [`<EmberFlowProvider>`](/api/ember-flow#emberflowprovider) so the hooks work there too.
 
 ## Context
 

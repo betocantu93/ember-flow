@@ -6,7 +6,7 @@ import type { FlowStore } from '../store/flow-store.ts';
 const EdgeRenderer: TOC<{ Args: { store: FlowStore } }> = <template>
   <div class="ember-flow__edges">
     <MarkerDefinitions @store={{@store}} />
-    {{#each @store.edgeIds key="@identity" as |id|}}
+    {{#each @store.visibleEdgeIds key="@identity" as |id|}}
       <EdgeWrapper @id={{id}} @store={{@store}} />
     {{/each}}
   </div>

@@ -3,7 +3,7 @@ import type { FlowStore } from '../store/flow-store.ts';
 import type { EmberFlowOptions } from '../types.ts';
 
 interface Signature {
-  Args: { Positional: [store: FlowStore, options: EmberFlowOptions] };
+  Args: { Positional: [store: FlowStore, options: EmberFlowOptions, base?: EmberFlowOptions] };
 }
 
 /**
@@ -13,11 +13,10 @@ interface Signature {
 export default class SyncStoreModifier extends Modifier<Signature> {
   #prev: EmberFlowOptions | null = null;
 
-  modify(_element: Element, [store, options]: [FlowStore, EmberFlowOptions]) {
+  modify(_element: Element, [store, options, base]: [FlowStore, EmberFlowOptions, EmberFlowOptions?]) {
     if (this.#prev === null) {
-      // the store was constructed from these very options
-      this.#prev = options;
-      return;
+      // the store was constructed from (or adopted with) `base`: apply only what differs
+      this.#prev = base ?? options;
     }
     if (this.#prev !== options) {
       store.applyOptions(options, this.#prev);

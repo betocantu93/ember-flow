@@ -1,6 +1,8 @@
 import { tracked, cached } from '@glimmer/tracking';
 import { trackedMap } from '@ember/reactive/collections';
 import {
+  getNodesInside,
+  isEdgeVisible,
   addChange,
   adoptUserNodes,
   calculateNodePosition,
@@ -293,6 +295,8 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   /** Whether nodes/edges are controlled (`@nodes` + `@onNodesChange`) or managed by the store. */
   nodesControlled = false;
   edgesControlled = false;
+  /** Created by `<EmberFlowProvider>`: an `<EmberFlow>` inside adopts it instead of making its own. */
+  providedByProvider = false;
 
   /** Key trackers for the configurable key codes; `pressed` on each is tracked. */
   keys!: {
@@ -354,6 +358,37 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   // ============================================================================================
   // Options (args -> store). Called with the full resolved options on every arg change.
   // ============================================================================================
+
+  /**
+   * An `<EmberFlow>` inside `<EmberFlowProvider>` takes this store over. Its config applies now (the
+   * flow's own children have not rendered yet); its `@nodes` / `@edges` apply after render, through
+   * the first sync, because components beside the flow may already have read the provider's
+   * elements in this render. Returns the options to treat as already applied.
+   */
+  adopt(options: EmberFlowOptions<NodeType, EdgeType>): EmberFlowOptions<NodeType, EdgeType> {
+    const { nodes: _nodes, edges: _edges, ...config } = options;
+    this.nodesControlled = Boolean(options.nodes && options.onNodesChange);
+    this.edgesControlled = Boolean(options.edges && options.onEdgesChange);
+    this.applyOptions(config, {});
+    if (options.fitView) this.fitViewOnInit = true;
+    const viewport = options.viewport ?? options.defaultViewport;
+    if (viewport) {
+      const { x = 0, y = 0, zoom = 1 } = viewport;
+      if (options.defaultViewport) this.defaultViewport = { x, y, zoom };
+      this.initialTransform = [x, y, zoom];
+      this.transform = this.initialTransform;
+    } else {
+      // remounting inside the same provider keeps the viewport the user left
+      this.initialTransform = this.transform;
+    }
+    return config;
+  }
+
+  /** The adopting `<EmberFlow>` was torn down: drop what belonged to its DOM, keep the state. */
+  release() {
+    this.panZoom = null;
+    this.fitViewOnInitDone = false;
+  }
 
   applyOptions(next: EmberFlowOptions<NodeType, EdgeType>, prev: EmberFlowOptions<NodeType, EdgeType>) {
     const self = this as unknown as Record<string, unknown>;
@@ -671,6 +706,40 @@ export class FlowStore<NodeType extends Node = Node, EdgeType extends Edge = Edg
   @cached
   get edgeIds(): string[] {
     return stableIds(this.edges, this.#prevEdgeIds, (ids) => (this.#prevEdgeIds = ids));
+  }
+
+  #prevVisibleNodeIds: string[] = [];
+  /**
+   * The node ids the renderer mounts: all of them, or with `onlyRenderVisibleElements` the ones
+   * overlapping the pane (plus unmeasured and dragging nodes, as in React Flow).
+   */
+  @cached
+  get visibleNodeIds(): string[] {
+    if (!this.onlyRenderVisibleElements) return this.nodeIds;
+    // a plain copy read key by key: per-entry tags, so a moved node re-runs this
+    const lookup = new Map<string, InternalNode<NodeType>>();
+    for (const id of this.nodeLookup.keys()) lookup.set(id, this.nodeLookup.get(id)!);
+    const visible = getNodesInside(lookup, { x: 0, y: 0, width: this.width, height: this.height }, this.transform, true);
+    return stableIds(visible, this.#prevVisibleNodeIds, (ids) => (this.#prevVisibleNodeIds = ids));
+  }
+
+  #prevVisibleEdgeIds: string[] = [];
+  /** The edge ids the renderer mounts; with `onlyRenderVisibleElements`, those whose bounds meet the pane. */
+  @cached
+  get visibleEdgeIds(): string[] {
+    if (!this.onlyRenderVisibleElements) return this.edgeIds;
+    const visible: EdgeType[] = [];
+    const { width, height, transform } = this;
+    if (width && height) {
+      for (const edge of this.edges) {
+        const sourceNode = this.nodeLookup.get(edge.source);
+        const targetNode = this.nodeLookup.get(edge.target);
+        if (sourceNode && targetNode && isEdgeVisible({ sourceNode, targetNode, width, height, transform })) {
+          visible.push(edge);
+        }
+      }
+    }
+    return stableIds(visible, this.#prevVisibleEdgeIds, (ids) => (this.#prevVisibleEdgeIds = ids));
   }
 
   /** All visible nodes are measured and have handle bounds. */

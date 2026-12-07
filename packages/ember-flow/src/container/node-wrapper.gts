@@ -15,6 +15,9 @@ interface Signature {
   Args: { id: string; store: FlowStore; resizeObserver: ResizeObserver | null };
 }
 
+const isInitialized = (node: InternalNode): boolean =>
+  Boolean(node.measured.width && node.measured.height && node.internals.handleBounds);
+
 /** Port of @xyflow/vue's NodeWrapper: positions, sizes and measures one node; renders its type component. */
 export default class NodeWrapper extends Component<Signature> {
   @provide(NODE_ID)
@@ -237,6 +240,7 @@ export default class NodeWrapper extends Component<Signature> {
               type=node.type
               sourcePosition=node.sourcePosition
               targetPosition=node.targetPosition
+              initialized=(isInitialized node)
             }}
           >
             <this.typeInfo.component

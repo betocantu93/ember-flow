@@ -245,4 +245,43 @@ module('Integration | interaction', function (hooks) {
     assert.dom('.ember-flow__viewport').hasAttribute('style', /translate\(50px, ?20px\) scale\(2\)/);
     assert.deepEqual(calls.sort(), ['init', 'nodes:1'], 'no re-fire on viewport change');
   });
+
+  test('onlyRenderVisibleElements mounts only what meets the pane', async function (assert) {
+    const state = new Controlled(
+      [
+        { id: 'in', position: { x: 10, y: 10 }, data: { label: 'In' } },
+        { id: 'far', position: { x: 5000, y: 5000 }, data: { label: 'Far' } },
+        { id: 'far2', position: { x: 5200, y: 5000 }, data: { label: 'Far 2' } },
+      ],
+      [
+        { id: 'in-far', source: 'in', target: 'far' },
+        { id: 'far-far2', source: 'far', target: 'far2' },
+      ],
+    );
+    let instance: FlowStore | undefined;
+    const onInit = (store: FlowStore) => (instance = store);
+    await render(
+      <template>
+        <EmberFlow
+          @nodes={{state.nodes}}
+          @edges={{state.edges}}
+          @onNodesChange={{state.onNodesChange}}
+          @onEdgesChange={{state.onEdgesChange}}
+          @onlyRenderVisibleElements={{true}}
+          @onInit={{onInit}}
+        />
+      </template>,
+    );
+    // nodes render once to be measured, then the off-screen ones unmount
+    await waitUntil(() => document.querySelectorAll('.ember-flow__node').length === 1);
+    assert.dom('.ember-flow__node[data-id="in"]').exists();
+    assert.dom('.ember-flow__edge[data-id="in-far"]').exists('an edge spanning the pane stays');
+    assert.dom('.ember-flow__edge[data-id="far-far2"]').doesNotExist();
+
+    await instance!.setViewport({ x: -4900, y: -4900, zoom: 1 });
+    await waitUntil(() => document.querySelector('.ember-flow__node[data-id="far2"]'));
+    assert.dom('.ember-flow__node[data-id="in"]').doesNotExist();
+    assert.dom('.ember-flow__node[data-id="far"]').exists();
+    assert.dom('.ember-flow__edge[data-id="far-far2"]').exists();
+  });
 });

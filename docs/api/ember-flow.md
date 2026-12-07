@@ -32,7 +32,7 @@ The **Status** column says what the current build does with each arg. Almost eve
 | `@elevateNodesOnSelect` | `boolean` | `true` | works |
 | `@elevateEdgesOnSelect` | `boolean` | `true` | works |
 | `@zIndexMode` | `ZIndexMode` | `"basic"` | works |
-| `@onlyRenderVisibleElements` | `boolean` | `false` | stored; every node and edge renders |
+| `@onlyRenderVisibleElements` | `boolean` | `false` | mount only nodes and edges that meet the pane (unmeasured and dragged nodes always render) |
 | `@id` | `string` | `"1"`, `"2"`, ... per flow | works (used in DOM, marker and pattern ids) |
 
 ## Viewport
@@ -153,4 +153,24 @@ From `ember-flow`:
 - `FlowStore` (the class, mostly for types), `setupEmberFlow()`, `getSimpleBezierPath`.
 - Re-exported from `@xyflow/system`, as React Flow does: `addEdge`, `applyNodeChanges`, `applyEdgeChanges`, `NodeChangeset`, `EdgeChangeset`, `reconnectEdge`, `getBezierPath`, `getSmoothStepPath`, `getStraightPath`, `getIncomers`, `getOutgoers`, `getConnectedEdges`, `getNodesBounds`, `getViewportForBounds`, and the enums `Position`, `MarkerType`, `ConnectionLineType`, `ConnectionMode`, `PanOnScrollMode`, `SelectionMode`.
 
-Not built yet: `<EmberFlowProvider>` (a store for components outside `<EmberFlow>`) and React Flow's `Attribution`.
+## `<EmberFlowProvider>`
+
+React Flow's `ReactFlowProvider`. It owns the flow's state so components outside `<EmberFlow>` (a sidebar, a toolbar) can use the hooks; the `<EmberFlow>` inside adopts it, and the state outlives that `<EmberFlow>` being unmounted.
+
+```gts
+<EmberFlowProvider @initialNodes={{this.nodes}} @initialEdges={{this.edges}} as |flow|>
+  <Sidebar />   {{! useNodes(this), useEmberFlow(this), ... work here }}
+  <EmberFlow @onConnect={{this.onConnect}} />
+</EmberFlowProvider>
+```
+
+| Arg | Type | Notes |
+| --- | --- | --- |
+| `@initialNodes`, `@initialEdges` | `Node[]`, `Edge[]` | managed mode; `@nodes` / `@onNodesChange` on the `<EmberFlow>` inside take over |
+| `@fitView`, `@initialFitViewOptions` | | as on `<EmberFlow>` |
+| `@initialMinZoom`, `@initialMaxZoom` | `number` | |
+| `@nodeOrigin`, `@nodeExtent`, `@zIndexMode` | | |
+
+The args are read once. One `<EmberFlow>` per provider.
+
+Not built: React Flow's `Attribution` (Ember Flow renders none).

@@ -28,7 +28,7 @@ export default class NodeRenderer extends Component<Signature> {
 
   <template>
     <div class="ember-flow__nodes ember-flow__container">
-      {{#each @store.nodeIds key="@identity" as |id|}}
+      {{#each @store.visibleNodeIds key="@identity" as |id|}}
         <NodeWrapper @id={{id}} @store={{@store}} @resizeObserver={{this.resizeObserver}} />
       {{/each}}
     </div>
