@@ -121,7 +121,8 @@
     "main": "addon-main.cjs"
   },
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./tests/**"
   ],
   "peerDependencies": {
     "@glimmer/component": ">= 2.0.0",
