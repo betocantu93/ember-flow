@@ -1,5 +1,5 @@
 /**
- * Builds dist/style.css and dist/base.css from src/styles with the same PostCSS pipeline as
+ * Builds dist-css/style.css and dist-css/base.css from src/styles with the same PostCSS pipeline as
  * xyflow's packages (tooling/postcss-config): `xy-flow__*` classes become `ember-flow__*`,
  * CSS variables stay `--xy-*`.
  *
@@ -21,7 +21,8 @@ const postcssRename = createRequire(import.meta.url)('postcss-rename');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src/styles');
-const DIST = join(ROOT, 'dist');
+// Not dist/: rollup's addon.clean() empties dist/ on every (watch) build.
+const DIST = join(ROOT, 'dist-css');
 const ENTRIES = ['style.css', 'base.css'];
 const LIB = 'ember';
 
@@ -58,7 +59,7 @@ async function build() {
     const result = await processor.process(readFileSync(from, 'utf8'), { from, to: join(DIST, entry) });
     writeFileSync(join(DIST, entry), result.css);
   }
-  console.log(`css: built ${ENTRIES.map((e) => `dist/${e}`).join(', ')}`);
+  console.log(`css: built ${ENTRIES.map((e) => `dist-css/${e}`).join(', ')}`);
 }
 
 await build();

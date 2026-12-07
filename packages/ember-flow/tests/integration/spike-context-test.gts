@@ -22,7 +22,7 @@ class Provider extends Component<{ Args: { state: State }; Blocks: { default: []
 }
 
 class Consumer extends Component {
-  state = getContext<State>(this, 'spike:state');
+  state = getContext(this, 'spike:state') as State;
   <template><span class="consumer">{{this.state.value}}</span></template>
 }
 

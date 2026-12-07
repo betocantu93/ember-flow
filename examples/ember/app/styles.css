@@ -3,3 +3,9 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
 }
+
+.generic-test-flow {
+  position: fixed;
+  inset: 0;
+  text-transform: none;
+}

@@ -1,5 +1,6 @@
 import EmberApp from 'ember-strict-application-resolver';
 import EmberRouter from '@ember/routing/router';
+import 'ember-flow/style.css';
 
 class Router extends EmberRouter {
   location = 'history';

@@ -1,1 +1,36 @@
-export {};
+// Ember Flow public API. Everything is imported from 'ember-flow' (plus 'ember-flow/style.css').
+import './context.ts';
+
+export { default as EmberFlow } from './components/ember-flow.gts';
+export { default as Handle } from './components/handle.gts';
+export { BaseEdge, BezierEdge, StraightEdge, StepEdge, SmoothStepEdge } from './edges/index.ts';
+export { setupEmberFlow } from './context.ts';
+export { FlowStore } from './store/flow-store.ts';
+
+export type * from './types.ts';
+export type { EmberFlowSignature } from './components/ember-flow.gts';
+
+// Re-exported from @xyflow/system, as React Flow and Vue Flow do.
+export {
+  addEdge,
+  applyEdgeChanges,
+  applyNodeChanges,
+  ConnectionLineType,
+  ConnectionMode,
+  EdgeChangeset,
+  getBezierPath,
+  getConnectedEdges,
+  getIncomers,
+  getNodesBounds,
+  getOutgoers,
+  getSmoothStepPath,
+  getStraightPath,
+  getViewportForBounds,
+  MarkerType,
+  NodeChangeset,
+  PanOnScrollMode,
+  Position,
+  reconnectEdge,
+  SelectionMode,
+} from '@xyflow/system';
+export type { Connection, Viewport, XYPosition, Rect, NodeChange, EdgeChange } from '@xyflow/system';

@@ -2,9 +2,7 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [main]
   pull_request: {}
 
 concurrency:
@@ -13,10 +11,9 @@ concurrency:
 
 jobs:
   lint:
-    name: "Lints"
+    name: Lint, types, vendored specs untouched
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -24,18 +21,14 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Lint
-        run: pnpm lint
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ember-flow lint:types
+      - run: pnpm sync:e2e:check
 
   test:
-    name: "Tests"
+    name: QUnit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -43,42 +36,17 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Run Tests
-        run: pnpm test
-      # For the Try Scenarios
-      - id: set-matrix
-        run: |
-           echo "matrix=$(pnpm -s dlx @embroider/try list)" >> $GITHUB_OUTPUT
-          
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
 
-  floating:
-    name: "Floating Dependencies"
+  e2e:
+    name: xyflow e2e suite (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Install Dependencies
-        run: pnpm install --no-lockfile
-      - name: Run Tests
-        run: pnpm test
-
-  try-scenarios:
-    name: ${{ matrix.name }}
-    runs-on: ubuntu-latest
-    needs: "test"
-    timeout-minutes: 10
+    timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: ${{fromJson(needs.test.outputs.matrix)}}
-
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -86,14 +54,16 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Apply Scenario
-        run: |
-           pnpm dlx @embroider/try apply ${{ matrix.name }}
-          
-      - name: Install Dependencies
-        run: pnpm install --no-lockfile
-      - name: Run Tests
-        run: |
-          pnpm test
-          
-        env: ${{ matrix.env }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter playwright exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm --filter playwright exec playwright test -c playwright.ember.config.ts --project=${{ matrix.browser }}
+        env:
+          FRAMEWORK: ember
+          CI: true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: tests/playwright/test-results
+          retention-days: 7
