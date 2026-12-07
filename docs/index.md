@@ -10,6 +10,9 @@ hero:
       text: Get started
       link: /guide/getting-started
     - theme: alt
+      text: Examples
+      link: /examples/
+    - theme: alt
       text: API reference
       link: /api/ember-flow
 
@@ -24,10 +27,27 @@ features:
 
 <div class="vp-doc" style="margin-top: 48px">
 
-## Live
+## Examples
 
-This is a real Ember component, rendered into the page with `renderComponent`. Scroll to zoom, drag the background to pan.
+The flow above is a real Ember component, rendered into the page with `renderComponent`: drag the steps, press Run. More, each a single `.gts` file with its source:
 
-<EmberDemo name="basic" height="360px" />
+<div class="examples-grid">
+  <a class="examples-card" href="./examples/workflow-editor">
+    <strong>Workflow editor</strong>
+    <span>Drag steps from a palette, wire them up, MiniMap and Controls.</span>
+  </a>
+  <a class="examples-card" href="./examples/computing">
+    <strong>Computing flow</strong>
+    <span>Values flow through operators and recompute as you rewire.</span>
+  </a>
+  <a class="examples-card" href="./examples/mind-map">
+    <strong>Mind map</strong>
+    <span>Drop a connection on empty canvas to grow the map.</span>
+  </a>
+  <a class="examples-card" href="./examples/stress">
+    <strong>1,000 nodes</strong>
+    <span>Smooth pan and zoom on xyflow's stress test.</span>
+  </a>
+</div>
 
 </div>

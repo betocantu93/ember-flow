@@ -67,3 +67,400 @@
   font-family: var(--vp-font-family-mono);
   font-size: 11px;
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * Workflow demos (docs/demos/lib/workflow-node.gts): step cards, handles, edges, buttons.
+ * Built on VitePress variables so they follow the light/dark switch.
+ * ------------------------------------------------------------------------------------------- */
+.wf-flow {
+  --wf-trigger: #f59e0b;
+  --wf-action: #6366f1;
+  --wf-logic: #0ea5e9;
+  --wf-data: #10b981;
+  --xy-edge-stroke: var(--vp-c-text-3);
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-stroke-selected: var(--vp-c-brand-1);
+}
+
+.wf-step {
+  --wf-accent: var(--wf-action);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 210px;
+  padding: 10px 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px rgb(0 0 0 / 5%);
+  font-family: var(--vp-font-family-base);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.wf-step--trigger { --wf-accent: var(--wf-trigger); }
+.wf-step--logic { --wf-accent: var(--wf-logic); }
+.wf-step--data { --wf-accent: var(--wf-data); }
+
+.wf-step__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--wf-accent) 14%, transparent);
+  color: var(--wf-accent);
+}
+
+.wf-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wf-step__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.wf-step__title {
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wf-step__subtitle {
+  overflow: hidden;
+  color: var(--vp-c-text-2);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wf-step__status {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.wf-step--running {
+  border-color: var(--wf-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--wf-accent) 18%, transparent);
+  animation: wf-pulse 0.9s ease-in-out infinite;
+}
+
+.wf-step--running .wf-step__status {
+  background: color-mix(in srgb, var(--wf-accent) 16%, transparent);
+  color: var(--wf-accent);
+}
+
+.wf-step--done .wf-step__status {
+  background: color-mix(in srgb, #10b981 16%, transparent);
+  color: #10b981;
+}
+
+@keyframes wf-pulse {
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--wf-accent) 8%, transparent); }
+}
+
+.ember-flow__node.selected > .wf-step,
+.ember-flow__node:focus-visible > .wf-step {
+  border-color: var(--vp-c-brand-1);
+}
+
+.wf-flow .ember-flow__handle {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--vp-c-text-3);
+  background: var(--vp-c-bg);
+}
+
+.wf-flow .ember-flow__edge.animated path.ember-flow__edge-path {
+  stroke: var(--vp-c-brand-1);
+}
+
+.wf-button {
+  padding: 6px 12px;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: 8px;
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-white);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wf-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Home page: the showcase sits in the hero's image slot. */
+.hero-demo {
+  margin: 0;
+  width: 100%;
+  height: 340px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--vp-c-bg);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 8%);
+}
+
+.VPHero.has-image .image-container {
+  width: 100%;
+  height: auto;
+  transform: none;
+}
+
+.VPHero.has-image .image-bg {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .VPHero.has-image .image {
+    flex-grow: 1;
+    margin: 0 0 0 32px;
+  }
+
+  .hero-demo {
+    height: 400px;
+  }
+}
+
+/* Example cards (home page and /examples/) */
+.examples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.vp-doc a.examples-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+.vp-doc a.examples-card:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.examples-card span {
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Workflow editor: palette beside the canvas */
+.wf-editor {
+  display: flex;
+  height: 100%;
+}
+
+.wf-palette {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  width: 170px;
+  padding: 12px;
+  overflow-y: auto;
+  border-right: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+
+.wf-palette__hint {
+  margin: 0 0 4px;
+  color: var(--vp-c-text-2);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.wf-palette__item {
+  --wf-accent: var(--wf-action, #6366f1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 9px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: grab;
+}
+
+.wf-palette__item:hover {
+  border-color: var(--wf-accent);
+}
+
+.wf-palette__item.wf-step--trigger { --wf-accent: #f59e0b; }
+.wf-palette__item.wf-step--logic { --wf-accent: #0ea5e9; }
+.wf-palette__item.wf-step--data { --wf-accent: #10b981; }
+.wf-palette__item.wf-step--action { --wf-accent: #6366f1; }
+
+.wf-palette__item .wf-step__icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+
+.wf-palette__item .wf-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.wf-canvas {
+  flex: 1;
+  min-width: 0;
+}
+
+.wf-counter,
+.mind-hint {
+  padding: 4px 10px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+}
+
+/* Computing flow */
+.calc-node {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px rgb(0 0 0 / 5%);
+  font-size: 13px;
+}
+
+.calc-node__header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.calc-node__value {
+  color: var(--vp-c-brand-1);
+  font-family: var(--vp-font-family-mono);
+  font-weight: 600;
+}
+
+.calc-node__slider {
+  width: 100%;
+  accent-color: var(--vp-c-brand-1);
+}
+
+.calc-node--operator {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 120px;
+}
+
+.calc-node__symbol {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--vp-c-default-soft);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.calc-node--result {
+  align-items: center;
+  min-width: 140px;
+  border-color: var(--vp-c-brand-1);
+}
+
+.calc-node__label {
+  color: var(--vp-c-text-2);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.calc-node__big {
+  font-family: var(--vp-font-family-mono);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Mind map */
+.mind-node {
+  padding: 8px 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px rgb(0 0 0 / 5%);
+}
+
+.mind-node--root {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+.mind-node__input {
+  width: 9.5em;
+  border: none;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  outline: none;
+}
+
+.mind-node--root .mind-node__input {
+  font-weight: 700;
+}
+
+/* Stress */
+.stress-panel {
+  display: flex;
+  gap: 4px;
+}
+
+.stress-panel__size {
+  padding: 4px 10px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.stress-panel__size.is-active {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}

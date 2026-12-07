@@ -14,7 +14,7 @@ const edges: Edge[] = [
 // One object instead of many args: handy for config-driven flows. Explicit args win over @options.
 const options: EmberFlowOptions = {
   fitView: true,
-  fitViewOptions: { padding: 0.4 },
+  fitViewOptions: { padding: '20%' },
   minZoom: 0.5,
   maxZoom: 1.5,
   // Scrolling pans instead of zooming; pinch (or Ctrl/Cmd + scroll) still zooms.

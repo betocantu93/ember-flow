@@ -69,6 +69,18 @@ export {
   reconnectEdge,
   SelectionMode,
 } from '@xyflow/system';
-export type { ColorMode, Connection, NodeConnection, Viewport, XYPosition, Rect, NodeChange, EdgeChange } from '@xyflow/system';
+export type {
+  ColorMode,
+  Connection,
+  ConnectionState,
+  FinalConnectionState,
+  HandleType,
+  NodeConnection,
+  Viewport,
+  XYPosition,
+  Rect,
+  NodeChange,
+  EdgeChange,
+} from '@xyflow/system';
 export * from './plugins/index.ts';
 export { ResizeControlVariant, type ControlPosition, type ResizeParams, type ShouldResize } from '@xyflow/system';

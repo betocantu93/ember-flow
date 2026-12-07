@@ -18,7 +18,7 @@ All viewport helpers that animate return `Promise<boolean>`: `true` when the tra
 
 | Method | Returns | |
 | --- | --- | --- |
-| `fitView(options?: FitViewOptions)` | `Promise<boolean>` | Fit the nodes into view. Options: `padding`, `duration`, `ease`, `interpolate`, `minZoom`, `maxZoom`, `includeHiddenNodes`, `nodes` (fit only these). Calls made while a fit is queued or running share one promise (React Flow semantics). If nodes are not measured yet, the fit waits for them. |
+| `fitView(options?: FitViewOptions)` | `Promise<boolean>` | Fit the nodes into view. Options: `padding` (a number is pixels; or a string such as `'10%'` or `'24px'`; default `'5%'`), `duration`, `ease`, `interpolate`, `minZoom`, `maxZoom`, `includeHiddenNodes`, `nodes` (fit only these). Calls made while a fit is queued or running share one promise (React Flow semantics). If nodes are not measured yet, the fit waits for them. |
 | `zoomIn(options?)` | `Promise<boolean>` | Zoom in by a factor of 1.2. |
 | `zoomOut(options?)` | `Promise<boolean>` | Zoom out by a factor of 1.2. |
 | `zoomTo(zoom, options?)` | `Promise<boolean>` | Zoom to an absolute level, clamped to `@minZoom`/`@maxZoom`. |

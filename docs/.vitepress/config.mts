@@ -52,11 +52,25 @@ export default defineConfig({
     logo: '/favicon.svg',
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
+      { text: 'Examples', link: '/examples/' },
       { text: 'API', link: '/api/ember-flow' },
       { text: 'xyflow', link: 'https://xyflow.com' },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/betocantu93/ember-flow' }],
-    sidebar: [
+    sidebar: {
+      '/examples/': [
+        {
+          text: 'Examples',
+          items: [
+            { text: 'Overview', link: '/examples/' },
+            { text: 'Workflow editor', link: '/examples/workflow-editor' },
+            { text: 'Computing flow', link: '/examples/computing' },
+            { text: 'Mind map', link: '/examples/mind-map' },
+            { text: '1,000 nodes', link: '/examples/stress' },
+          ],
+        },
+      ],
+      '/': [
       {
         text: 'Guide',
         items: [
@@ -79,7 +93,8 @@ export default defineConfig({
           { text: 'Types', link: '/api/types' },
         ],
       },
-    ],
+      ],
+    },
     search: { provider: 'local' },
     outline: { level: [2, 3] },
     footer: {
