@@ -27,6 +27,8 @@ jobs:
       - run: pnpm build
       - run: pnpm --filter ember-flow lint:types
       - run: pnpm --filter ember-examples lint:types
+      - run: pnpm dlx publint --strict
+        working-directory: packages/ember-flow
 
   test:
     name: QUnit
