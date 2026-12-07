@@ -19,7 +19,7 @@ xyflow's framework-agnostic Playwright specs are vendored byte-for-byte in [`tes
 | `packages/ember-flow` | The v2 addon (`ember-flow` on npm) |
 | `examples/ember` | Vite app serving the `generic-tests` routes the specs drive |
 | `tests/playwright` | Vendored upstream specs + Ember Playwright config |
-| `docs` | VitePress docs with live demos via `renderComponent` (M7) |
+| `docs` | VitePress docs with live demos via `renderComponent` (planned, M7) |
 | `scripts/sync-xyflow-tests.mjs` | Re-vendor specs at a new upstream ref (`--check` verifies) |
 
 ## Develop
