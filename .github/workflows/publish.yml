@@ -1,38 +1,71 @@
-# Publishes to npm when a "Prepare Release" PR (see plan-release.yml) is merged.
-# Uses npm trusted publishing (OIDC): configure it for `ember-flow` on npmjs.com first. See RELEASE.md.
-name: Publish Stable
+# Publishes ember-flow to npm when CI passes on main and the version in
+# packages/ember-flow/package.json is not on npm yet. To release: bump that version, push to main.
+# Auth: npm trusted publishing (OIDC) once it is configured on npmjs.com, else the NPM_TOKEN secret.
+name: Publish
 
 on:
-  workflow_dispatch:
-  push:
+  workflow_run:
+    workflows: [CI]
     branches: [main]
-    # only when a merged "Prepare Release" PR wrote a new plan
-    paths: ['.release-plan.json']
+    types: [completed]
+  workflow_dispatch:
 
 concurrency:
-  group: publish-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  group: publish
+  cancel-in-progress: false
 
 jobs:
   publish:
-    name: 'NPM Publish'
+    name: npm publish
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
+      contents: write # tag + GitHub release
+      id-token: write # provenance and trusted publishing
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Is this version on npm?
+        id: version
+        working-directory: packages/ember-flow
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "ember-flow@$version" version >/dev/null 2>&1; then
+            echo "ember-flow@$version is already on npm, nothing to do"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.version.outputs.publish == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.version.outputs.publish == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
           cache: pnpm
-      - run: npm install -g npm@latest # trusted publishing needs npm >= 11.5.1
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - name: Publish to NPM
-        run: NPM_CONFIG_PROVENANCE=true pnpm release-plan publish
+      - if: steps.version.outputs.publish == 'true'
+        run: npm install -g npm@latest # trusted publishing needs npm >= 11.5.1
+      - if: steps.version.outputs.publish == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.version.outputs.publish == 'true'
+        run: pnpm build
+
+      - name: Publish
+        if: steps.version.outputs.publish == 'true'
+        working-directory: packages/ember-flow
+        run: npm publish --provenance --access public
         env:
-          GITHUB_AUTH: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Tag and GitHub release
+        if: steps.version.outputs.publish == 'true'
+        run: gh release create "v$VERSION" --target "$SHA" --title "v$VERSION" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}

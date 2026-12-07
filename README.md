@@ -2,7 +2,7 @@
 
 Node-based UIs for Ember: a port of [xyflow](https://github.com/xyflow/xyflow) (React Flow / Svelte Flow / Vue Flow) built on the framework-agnostic `@xyflow/system` core.
 
-> **Status: pre-release, not on npm yet.** Feature-complete against xyflow's shared test suite: pan/zoom, dragging, selection, connections, reconnecting, edge labels and markers, sub flows, hooks, and the plugins (Background, Controls, MiniMap, Panel, NodeToolbar, EdgeToolbar, NodeResizer, ViewportPortal). See [RELEASE.md](./RELEASE.md) for what is left before 0.1.0.
+> **Status: 0.x, early.** `pnpm add ember-flow`. [Docs and live examples](https://betocantu93.github.io/ember-flow/). Feature-complete against xyflow's shared test suite: pan/zoom, dragging, selection, connections, reconnecting, edge labels and markers, sub flows, hooks, and the plugins (Background, Controls, MiniMap, Panel, NodeToolbar, EdgeToolbar, NodeResizer, ViewportPortal). Releasing: [RELEASE.md](./RELEASE.md).
 
 ```gts
 import { tracked } from '@glimmer/tracking';

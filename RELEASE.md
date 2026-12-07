@@ -1,33 +1,29 @@
 # Release process
 
-Releases use [release-plan](https://github.com/embroider-build/release-plan). Only `packages/ember-flow`
-is published; every other workspace package is private (including `packages/system`, the vendored
-`@xyflow/system` build used for tests, which must never be published).
+Only `packages/ember-flow` is published; every other workspace package is private (including
+`packages/system`, the vendored `@xyflow/system` build used for tests, which must never be published).
 
-## How it works
+## How to release
 
-1. Work lands through pull requests labeled with one of `breaking`, `enhancement`, `bug`,
-   `documentation` or `internal`. The label decides the version bump and the CHANGELOG section.
-   Commits pushed straight to `main` without a PR are not picked up.
-2. On each push to `main`, `.github/workflows/plan-release.yml` opens or updates a
-   **Prepare Release** PR with the version bump and CHANGELOG entry.
-3. Merging that PR runs `.github/workflows/publish.yml`, which publishes to npm with provenance and
-   creates the GitHub release.
+1. Bump `version` in `packages/ember-flow/package.json` and push to `main`.
+2. When CI passes on that commit, `.github/workflows/publish.yml` sees the version is not on npm yet,
+   publishes it with provenance, and creates the `v<version>` tag and GitHub release (notes generated
+   from the commits).
 
-## One-time setup
+Pushes that don't change the version publish nothing. To retry a failed publish, run the Publish
+workflow by hand (Actions → Publish → Run workflow).
 
-- npm: create the `ember-flow` package and configure
-  [trusted publishing](https://docs.npmjs.com/trusted-publishers) for this repository and the
-  `publish.yml` workflow (no npm token needed).
-- GitHub: in Settings → Actions → General → Workflow permissions, check **Allow GitHub Actions to
-  create and approve pull requests**. Without it Plan Release fails at "Create Prepare Release PR".
-- Baseline tag: release-plan's changelog starts from the last git tag, so the repo needs one before
-  the first release. `v0.0.0` marks the start; release-plan creates the tags after that.
-- The root `package.json` needs `repository`: release-plan reads the repo from it, not from the
-  published package.
+## Auth
+
+- First release: add an npm token as the `NPM_TOKEN` repository secret (Settings → Secrets and
+  variables → Actions). Use a granular access token with read and write on packages; for a package
+  that does not exist yet it has to cover all packages, so scope it down or delete it after.
+- After that, configure [trusted publishing](https://docs.npmjs.com/trusted-publishers) on npmjs.com
+  for `ember-flow` (this repository, workflow `publish.yml`) and delete the token: npm then trusts the
+  workflow itself.
 - GitHub Pages (docs): Settings → Pages → Source: GitHub Actions.
 
-## Before the first release
+## Known gaps
 
 - `@xyflow/system`: the published package depends on `@xyflow/system@^1.0.1` from npm. The tests run
   against the newer upstream source vendored in `packages/system` (pinned in
@@ -35,7 +31,6 @@ is published; every other workspace package is private (including `packages/syst
   (`parent-extent-autopan.spec.ts`, and autopan stopping when the pointer comes back inside the
   pane). Every `@xyflow/system` export Ember Flow uses exists in 1.0.1, so the package works; those two
   fixes arrive when xyflow releases them. Bump the dependency range then.
-- Name: DESIGN.md open question 1 (`ember-flow` vs asking xyflow for `@xyflow/ember`).
 
 ## Checks
 
