@@ -71,7 +71,7 @@ In CI the e2e job runs Chromium, Firefox and WebKit on every push and blocks on 
 Ember-specific behaviour that pointer-driven specs do not reach (args syncing, controlled vs managed, context, teardown) is covered by QUnit rendering tests in `packages/ember-flow/tests`:
 
 ```sh
-pnpm build   # the tests import ember-flow/style.css from the build
+pnpm build   # the tests import ember-xyflow/style.css from the build
 pnpm test
 ```
 

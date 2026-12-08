@@ -67,7 +67,7 @@ export default class WorkflowEditor extends Component {
     event.preventDefault();
     // screen pixels -> flow coordinates (pan and zoom included); center the card on the pointer
     const position = this.flow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
-    this.add(template, { x: position.x - 105, y: position.y - 28 });
+    this.add(template, { x: position.x - 114, y: position.y - 28 });
   };
 
   /** Keyboard / click alternative to dragging: drop the step in the middle of the view. */
@@ -76,7 +76,7 @@ export default class WorkflowEditor extends Component {
     const { width, height } = this.flow;
     const box = this.flow.domNode?.getBoundingClientRect();
     const position = this.flow.screenToFlowPosition({ x: (box?.left ?? 0) + width / 2, y: (box?.top ?? 0) + height / 2 });
-    this.add(template, { x: position.x - 105 + (this.nextId % 4) * 12, y: position.y - 28 + (this.nextId % 4) * 12 });
+    this.add(template, { x: position.x - 114 + (this.nextId % 4) * 12, y: position.y - 28 + (this.nextId % 4) * 12 });
   };
 
   add(template: StepData, position: { x: number; y: number }) {

@@ -13,10 +13,10 @@ const step = (id: string, x: number, y: number, data: StepData): StepNode => ({
 
 const nodes: StepNode[] = [
   step('signup', 0, 90, { title: 'New signup', subtitle: 'Webhook', kind: 'trigger', icon: 'zap' }),
-  step('validate', 250, 10, { title: 'Validate', subtitle: 'Email and plan', kind: 'logic', icon: 'shield' }),
-  step('enrich', 250, 170, { title: 'Enrich', subtitle: 'Company lookup', kind: 'action', icon: 'sparkles' }),
-  step('welcome', 500, 10, { title: 'Send welcome', subtitle: 'Send template', kind: 'action', icon: 'mail' }),
-  step('crm', 500, 170, { title: 'Save to CRM', subtitle: 'Upsert contact', kind: 'data', icon: 'database' }),
+  step('validate', 280, 10, { title: 'Validate', subtitle: 'Email and plan', kind: 'logic', icon: 'shield' }),
+  step('enrich', 280, 170, { title: 'Enrich', subtitle: 'Company lookup', kind: 'action', icon: 'sparkles' }),
+  step('welcome', 560, 10, { title: 'Send welcome', subtitle: 'Send template', kind: 'action', icon: 'mail' }),
+  step('crm', 560, 170, { title: 'Save to CRM', subtitle: 'Upsert contact', kind: 'data', icon: 'database' }),
 ];
 
 const edges: Edge[] = [

@@ -5,6 +5,10 @@ hero:
   name: Ember Flow
   text: Node-based UIs for Ember
   tagline: "A port of xyflow (React Flow) to Ember, built on @xyflow/system. Same concepts, same prop names, same end-to-end test suite. pnpm add ember-xyflow"
+  image:
+    light: /hero-light.webp
+    dark: /hero-dark.webp
+    alt: A workflow built with ember-xyflow, running, with step nodes, animated edges and zoom controls
   actions:
     - theme: brand
       text: Get started
@@ -27,9 +31,15 @@ features:
 
 <div class="vp-doc" style="margin-top: 48px">
 
+## Try it
+
+This flow is a real Ember component, rendered into the page with `renderComponent`: drag the steps, press Run.
+
+<HeroDemo />
+
 ## Examples
 
-The flow above is a real Ember component, rendered into the page with `renderComponent`: drag the steps, press Run. More, each a single `.gts` file with its source:
+Each a single `.gts` file with its source:
 
 <div class="examples-grid">
   <a class="examples-card" href="./examples/workflow-editor">

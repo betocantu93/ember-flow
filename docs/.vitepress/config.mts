@@ -5,6 +5,8 @@ import { babel } from '@rollup/plugin-babel';
 
 // GitHub Pages serves the site from /ember-flow/; local dev and preview use /.
 const base = process.env.DOCS_BASE ?? '/';
+/** Absolute URL of the deployed site, for social cards (og:image must be absolute). */
+const siteUrl = 'https://betocantu93.github.io/ember-flow/';
 
 /**
  * Vue owns `.md`/`.vue`; Ember compiles `.gjs`/`.gts` (the demos) and the addon's dist through
@@ -46,7 +48,16 @@ export default defineConfig({
   base,
   cleanUrls: true,
   lastUpdated: false,
-  head: [['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }]],
+  head: [
+    ['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }],
+    ['meta', { name: 'theme-color', content: '#e04e39' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'Ember Flow' }],
+    ['meta', { property: 'og:title', content: 'Ember Flow: node-based UIs for Ember (ember-xyflow)' }],
+    ['meta', { property: 'og:description', content: 'A port of xyflow (React Flow) to Ember, built on @xyflow/system. pnpm add ember-xyflow' }],
+    ['meta', { property: 'og:image', content: `${siteUrl}og.png` }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+  ],
 
   themeConfig: {
     logo: '/favicon.svg',
